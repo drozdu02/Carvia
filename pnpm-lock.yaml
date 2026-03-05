@@ -36,7 +36,7 @@ importers:
       '@carvia/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
-      '@repo/typescript-config':
+      '@carvia/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
       '@types/node':
@@ -105,7 +105,7 @@ importers:
       '@carvia/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@repo/typescript-config':
+      '@carvia/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       '@types/node':
