@@ -1,4 +1,4 @@
-import { Card } from "@carvia/ui/card";
+import { Button, Card } from "@carvia/ui";
 
 export default function Home() {
   return (
@@ -7,6 +7,7 @@ export default function Home() {
       <Card title="test" href="https://carvia.dev">
         Test
       </Card>
+      <Button variant="destructive">test</Button>
     </>
   );
 }

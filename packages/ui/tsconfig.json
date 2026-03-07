@@ -2,7 +2,13 @@
   "extends": "@carvia/typescript-config/react-library.json",
   "compilerOptions": {
     "outDir": "dist",
-    "strictNullChecks": true
+    "strictNullChecks": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@/lib/*": ["./src/libs/*"],
+      "@/components/*": ["./src/components/*"]
+    }
   },
   "include": ["src"],
   "exclude": ["node_modules", "dist"]
