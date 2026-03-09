@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="cef8ec26-0f39-407a-9524-9413ea320c46" name="Changes" comment="chore: idea IDE config">
+    <list default="true" id="cef8ec26-0f39-407a-9524-9413ea320c46" name="Changes" comment="chore: init shadcn/ui config as package">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/packages/ui/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/packages/ui/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pnpm-lock.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/pnpm-lock.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -15,9 +16,25 @@
       <entry key="_/Users/ssynowiec/WebstormProjects/Carvia" value="3AWnAEAC5sCompGGjDsitwgsKgB" />
     </persistenceIdMap>
   </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="CSS File" />
+      </list>
+    </option>
+  </component>
+  <component name="FormatOnSaveOptions">
+    <option name="myAllFileTypesSelected" value="true" />
+    <option name="mySelectedFileTypes">
+      <set />
+    </option>
+  </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
     <option name="ROOT_SYNC" value="SYNC" />
+  </component>
+  <component name="OptimizeOnSaveOptions">
+    <option name="myRunOnSave" value="true" />
   </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 7
@@ -35,12 +52,23 @@
     &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
     &quot;git-widget-placeholder&quot;: &quot;main&quot;,
     &quot;js.buildTools.gulp.gulp_package_dir&quot;: &quot;&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/Users/ssynowiec/WebstormProjects/Carvia&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/ssynowiec/WebstormProjects/Carvia/packages/ui&quot;,
+    &quot;list.type.of.created.stylesheet&quot;: &quot;CSS&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
     &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;configurable.group.appearance&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;actions.on.save&quot;,
     &quot;ts.external.directory.path&quot;: &quot;/Users/ssynowiec/WebstormProjects/Carvia/node_modules/typescript/lib&quot;
   }
 }</component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/packages/ui" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/packages/ui/src/components" />
+    </key>
+  </component>
   <component name="RunManager">
     <configuration default="true" type="js.build_tools.gulp">
       <node-interpreter>project</node-interpreter>
@@ -66,7 +94,11 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1772717049522</updated>
-      <workItem from="1772717050630" duration="2233000" />
+      <workItem from="1772717050630" duration="6477000" />
+      <workItem from="1772748205314" duration="8000" />
+      <workItem from="1772887213511" duration="1972000" />
+      <workItem from="1772892127835" duration="5627000" />
+      <workItem from="1773055380614" duration="2361000" />
     </task>
     <task id="LOCAL-00001" summary="chore: remove docs app">
       <option name="closed" value="true" />
@@ -132,7 +164,39 @@
       <option name="project" value="LOCAL" />
       <updated>1772719066830</updated>
     </task>
-    <option name="localTasksCounter" value="9" />
+    <task id="LOCAL-00009" summary="chore: update readme">
+      <option name="closed" value="true" />
+      <created>1772719370991</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1772719370991</updated>
+    </task>
+    <task id="LOCAL-00010" summary="chore: init tailwind config">
+      <option name="closed" value="true" />
+      <created>1772892595686</created>
+      <option name="number" value="00010" />
+      <option name="presentableId" value="LOCAL-00010" />
+      <option name="project" value="LOCAL" />
+      <updated>1772892595686</updated>
+    </task>
+    <task id="LOCAL-00011" summary="chore: init shadcn/ui config">
+      <option name="closed" value="true" />
+      <created>1772904438972</created>
+      <option name="number" value="00011" />
+      <option name="presentableId" value="LOCAL-00011" />
+      <option name="project" value="LOCAL" />
+      <updated>1772904438972</updated>
+    </task>
+    <task id="LOCAL-00012" summary="chore: init shadcn/ui config as package">
+      <option name="closed" value="true" />
+      <created>1773059638656</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1773059638656</updated>
+    </task>
+    <option name="localTasksCounter" value="13" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -147,7 +211,11 @@
     <MESSAGE value="fix: lowercase name" />
     <MESSAGE value="chore: add nest api" />
     <MESSAGE value="chore: idea IDE config" />
-    <option name="LAST_COMMIT_MESSAGE" value="chore: idea IDE config" />
+    <MESSAGE value="chore: update readme" />
+    <MESSAGE value="chore: init tailwind config" />
+    <MESSAGE value="chore: init shadcn/ui config" />
+    <MESSAGE value="chore: init shadcn/ui config as package" />
+    <option name="LAST_COMMIT_MESSAGE" value="chore: init shadcn/ui config as package" />
   </component>
   <component name="github-copilot-workspace">
     <instructionFileLocations>
