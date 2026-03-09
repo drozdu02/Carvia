@@ -134,7 +134,8 @@ export const SignInForm = ({ ...props }: ComponentProps<typeof Card>) => {
               <Field>
                 <Button type="submit">Log in</Button>
                 <FieldDescription className="px-6 text-center">
-                  Don&#39;t have an account? <a href="/register">Sign up</a>
+                  Don&#39;t have an account?{" "}
+                  <Link href="/register">Sign up</Link>
                 </FieldDescription>
               </Field>
             </FieldGroup>
