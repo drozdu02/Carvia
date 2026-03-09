@@ -4,7 +4,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "../libs/utils";
-import { Separator } from "@carvia/ui/components/separator";
+import { Separator } from "../components/separator";
 
 function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (

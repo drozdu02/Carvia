@@ -8,8 +8,8 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@carvia/ui/components/dialog";
-import { InputGroup, InputGroupAddon } from "@carvia/ui/components/input-group";
+} from "../components/dialog";
+import { InputGroup, InputGroupAddon } from "../components/input-group";
 import { CheckIcon, SearchIcon } from "lucide-react";
 
 function Command({

@@ -5,22 +5,18 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "../libs/utils";
-import { Button } from "@carvia/ui/components/button";
-import { Input } from "@carvia/ui/components/input";
-import { Separator } from "@carvia/ui/components/separator";
+import { Button } from "../components/button";
+import { Input } from "../components/input";
+import { Separator } from "../components/separator";
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@carvia/ui/components/sheet";
-import { Skeleton } from "@carvia/ui/components/skeleton";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@carvia/ui/components/tooltip";
+} from "../components/sheet";
+import { Skeleton } from "../components/skeleton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../components/tooltip";
 import { PanelLeftIcon } from "lucide-react";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";

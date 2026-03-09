@@ -6,7 +6,7 @@ import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group
 import { type VariantProps } from "class-variance-authority";
 
 import { cn } from "../libs/utils";
-import { toggleVariants } from "@carvia/ui/components/toggle";
+import { toggleVariants } from "../components/toggle";
 
 const ToggleGroupContext = React.createContext<
   VariantProps<typeof toggleVariants> & {

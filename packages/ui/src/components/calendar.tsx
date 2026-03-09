@@ -9,7 +9,7 @@ import {
 } from "react-day-picker";
 
 import { cn } from "../libs/utils";
-import { Button, buttonVariants } from "@carvia/ui/components/button";
+import { Button, buttonVariants } from "../components/button";
 import {
   ChevronDownIcon,
   ChevronLeftIcon,

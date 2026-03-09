@@ -4,8 +4,8 @@ import { useMemo } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "../libs/utils";
-import { Label } from "@carvia/ui/components/label";
-import { Separator } from "@carvia/ui/components/separator";
+import { Label } from "../components/label";
+import { Separator } from "../components/separator";
 
 function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
   return (

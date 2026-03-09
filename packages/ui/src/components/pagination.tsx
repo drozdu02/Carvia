@@ -1,7 +1,7 @@
 import * as React from "react";
 
 import { cn } from "../libs/utils";
-import { Button } from "@carvia/ui/components/button";
+import { Button } from "../components/button";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,

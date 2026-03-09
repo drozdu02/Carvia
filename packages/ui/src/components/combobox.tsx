@@ -4,13 +4,13 @@ import * as React from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 
 import { cn } from "../libs/utils";
-import { Button } from "@carvia/ui/components/button";
+import { Button } from "../components//button";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from "@carvia/ui/components/input-group";
+} from "../components/input-group";
 import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react";
 
 const Combobox = ComboboxPrimitive.Root;
