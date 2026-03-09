@@ -5,9 +5,7 @@
     "strictNullChecks": true,
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"],
-      "@/lib/*": ["./src/libs/*"],
-      "@/components/*": ["./src/components/*"]
+      "@carvia/ui/*": ["./src/*"]
     }
   },
   "include": ["src"],
