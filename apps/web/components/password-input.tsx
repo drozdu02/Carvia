@@ -27,6 +27,7 @@ export const PasswordInput = ({ ...props }: PasswordInputProps) => {
           variant="ghost"
           onClick={() => setShowPassword((prev) => !prev)}
           aria-label={showPassword ? "Hide password" : "Show password"}
+          disabled={props.disabled}
         >
           {showPassword ? (
             <EyeOff className="size-4 text-muted-foreground" />
