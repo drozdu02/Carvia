@@ -24,9 +24,11 @@ import { Checkbox } from "@carvia/ui/checkbox";
 import { Controller } from "react-hook-form";
 import Link from "next/link";
 import { PasswordInput } from "@/components/password-input";
+import { Spinner } from "@carvia/ui/spinner";
+import { ComponentProps } from "react";
 
-export const SignupForm = ({ ...props }: React.ComponentProps<typeof Card>) => {
-  const { handleSubmit, control } = useRegisterForm();
+export const SignupForm = ({ ...props }: ComponentProps<typeof Card>) => {
+  const { handleSubmit, control, isSubmitting } = useRegisterForm();
 
   return (
     <Card {...props}>
@@ -55,6 +57,7 @@ export const SignupForm = ({ ...props }: React.ComponentProps<typeof Card>) => {
                     placeholder="John Doe"
                     autoComplete="name"
                     required
+                    disabled={isSubmitting}
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -79,6 +82,7 @@ export const SignupForm = ({ ...props }: React.ComponentProps<typeof Card>) => {
                     placeholder="john.doe@example.com"
                     autoComplete="email"
                     required
+                    disabled={isSubmitting}
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -102,6 +106,7 @@ export const SignupForm = ({ ...props }: React.ComponentProps<typeof Card>) => {
                     placeholder="************"
                     autoComplete="new-password"
                     required
+                    disabled={isSubmitting}
                   />
                   <FieldDescription>
                     Must be at least 8 characters long.
@@ -128,6 +133,7 @@ export const SignupForm = ({ ...props }: React.ComponentProps<typeof Card>) => {
                     placeholder="************"
                     autoComplete="new-password"
                     required
+                    disabled={isSubmitting}
                   />
                   <FieldDescription>
                     Please confirm your password.
@@ -160,6 +166,7 @@ export const SignupForm = ({ ...props }: React.ComponentProps<typeof Card>) => {
                           checked={field.value}
                           onCheckedChange={field.onChange}
                           required
+                          disabled={isSubmitting}
                         />
                         <FieldLabel
                           aria-invalid={fieldState.invalid}
@@ -185,7 +192,10 @@ export const SignupForm = ({ ...props }: React.ComponentProps<typeof Card>) => {
             />
             <FieldGroup>
               <Field>
-                <Button type="submit">Create Account</Button>
+                <Button type="submit" disabled={isSubmitting}>
+                  {isSubmitting && <Spinner />}
+                  Create Account
+                </Button>
                 <FieldDescription className="px-6 text-center">
                   Already have an account? <a href="/login">Sign in</a>
                 </FieldDescription>

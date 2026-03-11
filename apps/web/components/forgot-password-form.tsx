@@ -21,11 +21,12 @@ import { Controller } from "react-hook-form";
 import { ComponentProps } from "react";
 import Link from "next/link";
 import { useForgotPasswordForm } from "@/hooks/use-forgot-password-form";
+import { Spinner } from "@carvia/ui/spinner";
 
 export const ForgotPasswordForm = ({
   ...props
 }: ComponentProps<typeof Card>) => {
-  const { handleSubmit, control } = useForgotPasswordForm();
+  const { handleSubmit, control, isSubmitting } = useForgotPasswordForm();
 
   return (
     <Card {...props}>
@@ -56,6 +57,7 @@ export const ForgotPasswordForm = ({
                     placeholder="john.doe@example.com"
                     autoComplete="email"
                     required
+                    disabled={isSubmitting}
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -65,7 +67,10 @@ export const ForgotPasswordForm = ({
             />
             <FieldGroup>
               <Field>
-                <Button type="submit">Reset password</Button>
+                <Button type="submit" disabled={isSubmitting}>
+                  {isSubmitting && <Spinner />}
+                  Reset password
+                </Button>
                 <FieldDescription className="px-6 text-center">
                   <Link href="/login">Back to login</Link>
                 </FieldDescription>

@@ -45,5 +45,9 @@ export const useRegisterForm = () => {
     console.log(data);
   });
 
-  return { handleSubmit, control: form.control };
+  return {
+    handleSubmit,
+    control: form.control,
+    isSubmitting: form.formState.isSubmitting,
+  };
 };

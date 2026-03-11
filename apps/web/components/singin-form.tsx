@@ -24,9 +24,10 @@ import { PasswordInput } from "@/components/password-input";
 import { ComponentProps } from "react";
 import { useLoginForm } from "@/hooks/use-login-form";
 import Link from "next/link";
+import { Spinner } from "@carvia/ui/spinner";
 
 export const SignInForm = ({ ...props }: ComponentProps<typeof Card>) => {
-  const { handleSubmit, control } = useLoginForm();
+  const { handleSubmit, control, isSubmitting } = useLoginForm();
 
   return (
     <Card {...props}>
@@ -56,6 +57,7 @@ export const SignInForm = ({ ...props }: ComponentProps<typeof Card>) => {
                     placeholder="john.doe@example.com"
                     autoComplete="email"
                     required
+                    disabled={isSubmitting}
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -88,6 +90,7 @@ export const SignInForm = ({ ...props }: ComponentProps<typeof Card>) => {
                     placeholder="************"
                     autoComplete="new-password"
                     required
+                    disabled={isSubmitting}
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -112,7 +115,7 @@ export const SignInForm = ({ ...props }: ComponentProps<typeof Card>) => {
                           name={field.name}
                           checked={field.value}
                           onCheckedChange={field.onChange}
-                          required
+                          disabled={isSubmitting}
                         />
                         <FieldLabel
                           aria-invalid={fieldState.invalid}
@@ -132,7 +135,10 @@ export const SignInForm = ({ ...props }: ComponentProps<typeof Card>) => {
             />
             <FieldGroup>
               <Field>
-                <Button type="submit">Log in</Button>
+                <Button type="submit" disabled={isSubmitting}>
+                  {isSubmitting && <Spinner />}
+                  Log in
+                </Button>
                 <FieldDescription className="px-6 text-center">
                   Don&#39;t have an account?{" "}
                   <Link href="/register">Sign up</Link>
