@@ -31,6 +31,7 @@ interface TiptapEditorProps {
   placeholder?: string;
   className?: string;
   editorClassName?: string;
+  "aria-invalid"?: boolean;
 }
 
 export const TextEditor = ({
@@ -39,6 +40,7 @@ export const TextEditor = ({
   placeholder = "Start writing...",
   className,
   editorClassName,
+  "aria-invalid": ariaInvalid,
 }: TiptapEditorProps) => {
   const editor = useEditor({
     extensions: [
@@ -72,9 +74,15 @@ export const TextEditor = ({
   }
 
   return (
-    <div className={cn("rounded-lg border bg-background shadow-sm", className)}>
+    <div
+      aria-invalid={ariaInvalid}
+      className={cn(
+        "rounded-lg border bg-background shadow-sm aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
+        className,
+      )}
+    >
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-1 border-b p-1">
+      <div className="flex flex-wrap items-center gap-1 border-b p-1 text-foreground">
         {/* Text Style */}
         <Toggle
           size="sm"
