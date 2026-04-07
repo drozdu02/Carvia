@@ -1,24 +1,10 @@
 "use client";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@carvia/ui/card";
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-  FieldSet,
-} from "@carvia/ui/field";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@carvia/ui/card";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@carvia/ui/field";
 import { Input } from "@carvia/ui/input";
 import { Button } from "@carvia/ui/button";
 import { Required } from "@/components/required";
-import { Checkbox } from "@carvia/ui/checkbox";
 import { Controller } from "react-hook-form";
 import { PasswordInput } from "@/components/password-input";
 import { ComponentProps } from "react";
@@ -96,41 +82,6 @@ export const SignInForm = ({ ...props }: ComponentProps<typeof Card>) => {
                     <FieldError errors={[fieldState.error]} />
                   )}
                 </Field>
-              )}
-            />
-            <Controller
-              name="rememberMe"
-              control={control}
-              render={({ field, fieldState }) => (
-                <div>
-                  <FieldSet data-invalid={fieldState.invalid}>
-                    <FieldGroup data-slot="terms">
-                      <Field
-                        orientation="horizontal"
-                        data-invalid={fieldState.invalid}
-                      >
-                        <Checkbox
-                          aria-invalid={fieldState.invalid}
-                          id="terms"
-                          name={field.name}
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                          disabled={isSubmitting}
-                        />
-                        <FieldLabel
-                          aria-invalid={fieldState.invalid}
-                          htmlFor="terms"
-                          className="font-normal"
-                        >
-                          Remember me
-                        </FieldLabel>
-                      </Field>
-                    </FieldGroup>
-                  </FieldSet>
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </div>
               )}
             />
             <FieldGroup>
