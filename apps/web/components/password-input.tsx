@@ -8,8 +8,9 @@ import {
   InputGroupInput,
 } from "@carvia/ui/input-group";
 import { Eye, EyeOff } from "lucide-react";
+import { Input } from "@carvia/ui/input";
 
-type PasswordInputProps = Omit<ComponentProps<"input">, "type">;
+type PasswordInputProps = Omit<ComponentProps<typeof Input>, "type">;
 
 export const PasswordInput = ({ ...props }: PasswordInputProps) => {
   const [showPassword, setShowPassword] = useState(false);
