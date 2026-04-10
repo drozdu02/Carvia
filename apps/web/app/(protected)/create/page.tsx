@@ -1,11 +1,27 @@
-import { CreateOfferForm } from "@/app/(protected)/create/_components/create-offer-form";
+import type { Metadata } from "next";
+import { CarOfferForm } from "@/components/create-offer-form/full-form";
+
+export const metadata: Metadata = {
+  title: "Create offer - Carvia",
+  description: "Create a new car offer on Carvia",
+};
 
 const CreateOfferPage = () => {
   return (
-    <main>
-      <h1>Create offer</h1>
-      <CreateOfferForm />
-    </main>
+    <div className="min-h-screen bg-muted/30">
+      <main className="container mx-auto max-w-3xl px-4 py-8">
+        <div className="mb-8">
+          <h1 className="text-2xl font-bold tracking-tight">
+            Dodaj ogłoszenie
+          </h1>
+          <p className="mt-1 text-muted-foreground">
+            Wypełnij poniższy formularz, aby wystawić swój samochód na sprzedaż
+          </p>
+        </div>
+
+        <CarOfferForm />
+      </main>
+    </div>
   );
 };
 
