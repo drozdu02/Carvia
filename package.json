@@ -4,6 +4,8 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
+    "dev:db": "docker compose -f apps/api/docker-compose.yml up -d",
+    "dev:db:down": "docker compose -f apps/api/docker-compose.yml down",
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types"
