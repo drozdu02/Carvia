@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/footer";
+import { Providers } from "@/components/providers";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -33,8 +34,10 @@ const RootLayout = ({
           enableSystem
           disableTransitionOnChange
         >
-          {children}
-          <Footer />
+          <Providers>
+            {children}
+            <Footer />
+          </Providers>
         </ThemeProvider>
       </body>
     </html>
