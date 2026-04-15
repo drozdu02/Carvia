@@ -1,7 +1,6 @@
 import { Type } from 'class-transformer';
 import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
-import { FuelType } from '../enums/fuel-type.enum';
-import { Transmission } from '../enums/transmission.enum';
+import { FuelType, Transmission } from '@carvia/shared';
 
 export class FilterListingDto {
   @IsString()
@@ -25,7 +24,7 @@ export class FilterListingDto {
   @IsString()
   @IsOptional()
   model?: string;
-  
+
   @IsEnum(FuelType)
   @IsOptional()
   fuelType?: FuelType;

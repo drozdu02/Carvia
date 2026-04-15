@@ -1,19 +1,17 @@
 import 'reflect-metadata';
 // import { Bench } from 'tinybench';
-import { DataSource } from 'typeorm';
-import { Pool } from 'pg';
+import {DataSource} from 'typeorm';
+import {Pool} from 'pg';
 
-import { User } from '../user/entity/user.entity';
-import { Listing } from '../listing/entity/listing.entity';
-import { CarDetails } from '../listing/entity/car-details.entity';
-import { Car } from '../listing/entity/car.entity';
-import { ListingImage } from '../listing/entity/listing-image.entity';
-import { Otp } from '../otp/entity/otp.entity';
+import {User} from '../user/entity/user.entity';
+import {Listing} from '../listing/entity/listing.entity';
+import {CarDetails} from '../listing/entity/car-details.entity';
+import {Car} from '../listing/entity/car.entity';
+import {ListingImage} from '../listing/entity/listing-image.entity';
+import {Otp} from '../otp/entity/otp.entity';
 
-import { ListingStatus } from '../listing/enums/listing-status.enum';
-import { FuelType } from '../listing/enums/fuel-type.enum';
-import { Transmission } from '../listing/enums/transmission.enum';
-import { BodyType } from '../listing/enums/body-type.enum';
+import {BodyType, BRANDS, FuelType, ListingStatus, Transmission,} from '@carvia/shared';
+
 type BenchInstance = any;
 
 type BenchSuccessResult = {
@@ -32,24 +30,24 @@ const DB_CONFIG = {
   password: 'password',
   database: 'carvia_db',
 };
- 
+
 const BENCH_TIME_MS = 3000;
 const BULK_SIZE = 100;
- 
+
 // ─── HELPERS ─────────────────────────────────────────────────────────────────
- 
+
 function randomEmail(): string {
   return `bench_${Math.random().toString(36).slice(2, 10)}_${Date.now()}@bench.local`;
 }
- 
+
 function randomOf<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
- 
+
 function randomEnum<T extends Record<string, string>>(e: T): T[keyof T] {
   return randomOf(Object.values(e) as T[keyof T][]);
 }
- 
+
 // Fix #1 — TaskResult to union (Successful | Aborted), zawężamy typ type guardem
 // żeby mieć dostęp do hz, mean, p95, p99, samples itd.
 function getSuccessResult(task: any): BenchSuccessResult {
@@ -77,16 +75,22 @@ function getSuccessResult(task: any): BenchSuccessResult {
   const latency = r.latency;
 
   const hz = typeof throughput?.mean === 'number' ? throughput.mean : 0;
-  const mean = typeof latency?.mean === 'number'
-    ? latency.mean
-    : (typeof r.period === 'number' ? r.period : 0);
+  const mean =
+    typeof latency?.mean === 'number'
+      ? latency.mean
+      : typeof r.period === 'number'
+        ? r.period
+        : 0;
   const min = typeof latency?.min === 'number' ? latency.min : 0;
   const max = typeof latency?.max === 'number' ? latency.max : 0;
   const p95 = typeof latency?.p95 === 'number' ? latency.p95 : 0;
   const p99 = typeof latency?.p99 === 'number' ? latency.p99 : 0;
-  const samplesCount = typeof latency?.samplesCount === 'number'
-    ? latency.samplesCount
-    : (typeof throughput?.samplesCount === 'number' ? throughput.samplesCount : 0);
+  const samplesCount =
+    typeof latency?.samplesCount === 'number'
+      ? latency.samplesCount
+      : typeof throughput?.samplesCount === 'number'
+        ? throughput.samplesCount
+        : 0;
 
   return {
     hz,
@@ -99,16 +103,15 @@ function getSuccessResult(task: any): BenchSuccessResult {
   };
 }
 
- 
 // ─── WYNIKI ──────────────────────────────────────────────────────────────────
- 
+
 // Fix #2 — bench.name jest read-only w tinybench, przekazujemy label jako param
 function printResults(label: string, bench: any): void {
   const sep = '─'.repeat(90);
   console.log(`\n📊  ${label}`);
   console.log(sep);
- 
-  const rows = bench.tasks.map(task => {
+
+  const rows = bench.tasks.map((task) => {
     const r = getSuccessResult(task);
     return {
       '': task.name.startsWith('TypeORM') ? '🟠 TypeORM' : '🔵 Raw SQL',
@@ -122,15 +125,17 @@ function printResults(label: string, bench: any): void {
       samples: r.samplesCount,
     };
   });
- 
+
   console.table(rows);
- 
+
   const [a, b] = bench.tasks;
   const ra = getSuccessResult(a);
   const rb = getSuccessResult(b);
 
   if (ra.hz <= 0 || rb.hz <= 0) {
-    console.log('  ⚠️ Brak poprawnych metryk (hz=0). Sprawdz task.result.state i ewentualne bledy zapytan.');
+    console.log(
+      '  ⚠️ Brak poprawnych metryk (hz=0). Sprawdz task.result.state i ewentualne bledy zapytan.',
+    );
     console.log('');
     return;
   }
@@ -139,24 +144,28 @@ function printResults(label: string, bench: any): void {
   if (ratio >= 1) {
     console.log(`  ✅ TypeORM szybszy o ${((ratio - 1) * 100).toFixed(1)}%`);
   } else {
-    console.log(`  ✅ Raw SQL szybszy o ${((1 / ratio - 1) * 100).toFixed(1)}%`);
+    console.log(
+      `  ✅ Raw SQL szybszy o ${((1 / ratio - 1) * 100).toFixed(1)}%`,
+    );
   }
   console.log('');
 }
- 
+
 // ─── SEEDING ─────────────────────────────────────────────────────────────────
- 
+
 async function seed(ds: DataSource): Promise<void> {
   const userRepo = ds.getRepository(User);
   const existingCount = await userRepo.count();
- 
+
   if (existingCount >= 500) {
-    console.log(`✓  Dane już istnieją (${existingCount} użytkowników) — pomijam seeding\n`);
+    console.log(
+      `✓  Dane już istnieją (${existingCount} użytkowników) — pomijam seeding\n`,
+    );
     return;
   }
- 
+
   console.log('🌱 Seedowanie danych testowych...');
- 
+
   const users: User[] = [];
   for (let i = 0; i < 500; i++) {
     users.push(
@@ -170,19 +179,32 @@ async function seed(ds: DataSource): Promise<void> {
   }
   await userRepo.save(users);
   console.log(`  ✓ Dodano ${users.length} użytkowników`);
- 
+
   const listingRepo = ds.getRepository(Listing);
   const carRepo = ds.getRepository(CarDetails);
   const carDetailsRepo = ds.getRepository(Car);
   const imgRepo = ds.getRepository(ListingImage);
- 
-  const brands = ['BMW', 'Audi', 'Toyota', 'Ford', 'Volkswagen', 'Mercedes', 'Opel', 'Skoda'];
-  const locations = ['Wrocław', 'Warszawa', 'Kraków', 'Gdańsk', 'Poznań', 'Łódź'];
-  const colors = ['Czarny', 'Biały', 'Czerwony', 'Niebieski', 'Szary', 'Srebrny'];
- 
+
+  const locations = [
+    'Wrocław',
+    'Warszawa',
+    'Kraków',
+    'Gdańsk',
+    'Poznań',
+    'Łódź',
+  ];
+  const colors = [
+    'Czarny',
+    'Biały',
+    'Czerwony',
+    'Niebieski',
+    'Szary',
+    'Srebrny',
+  ];
+
   for (let i = 0; i < 200; i++) {
     const author = randomOf(users);
-    const brand = randomOf(brands);
+    const brand = randomOf(BRANDS);
     const model = `Model-${i % 20}`;
 
     const car = carDetailsRepo.create({
@@ -203,13 +225,22 @@ async function seed(ds: DataSource): Promise<void> {
       vin: `WBA${i.toString().padStart(14, '0')}`,
       doors: randomOf([2, 4, 5]),
     });
- 
+
     const images = [
-      imgRepo.create({ filename: `listing_${i}_1.jpg`, url: `https://cdn.example.com/${i}_1.jpg` }),
-      imgRepo.create({ filename: `listing_${i}_2.jpg`, url: `https://cdn.example.com/${i}_2.jpg` }),
-      imgRepo.create({ filename: `listing_${i}_3.jpg`, url: `https://cdn.example.com/${i}_3.jpg` }),
+      imgRepo.create({
+        filename: `listing_${i}_1.jpg`,
+        url: `https://cdn.example.com/${i}_1.jpg`,
+      }),
+      imgRepo.create({
+        filename: `listing_${i}_2.jpg`,
+        url: `https://cdn.example.com/${i}_2.jpg`,
+      }),
+      imgRepo.create({
+        filename: `listing_${i}_3.jpg`,
+        url: `https://cdn.example.com/${i}_3.jpg`,
+      }),
     ];
- 
+
     await listingRepo.save(
       listingRepo.create({
         title: `${brand} ${model} ${carDetails.year}`,
@@ -224,20 +255,20 @@ async function seed(ds: DataSource): Promise<void> {
       }),
     );
   }
- 
+
   console.log('  ✓ Dodano 200 ogłoszeń z relacjami');
   console.log('✓  Seeding zakończony\n');
 }
- 
+
 // ─── MAIN ─────────────────────────────────────────────────────────────────────
- 
+
 async function main(): Promise<void> {
   const { Bench } = await import('tinybench');
 
   console.log('\n╔══════════════════════════════════════════════════════╗');
   console.log('║    TypeORM vs Raw SQL — Benchmark (Tinybench)        ║');
   console.log('╚══════════════════════════════════════════════════════╝\n');
- 
+
   const ds = new DataSource({
     type: 'postgres',
     host: DB_CONFIG.host,
@@ -251,7 +282,7 @@ async function main(): Promise<void> {
   });
   await ds.initialize();
   console.log('✓  TypeORM DataSource połączony');
- 
+
   const pool = new Pool({
     host: DB_CONFIG.host,
     port: DB_CONFIG.port,
@@ -261,25 +292,27 @@ async function main(): Promise<void> {
     max: 10,
   });
   console.log('✓  pg Pool połączony');
- 
+
   await seed(ds);
- 
+
   const userRepo = ds.getRepository(User);
   const listingRepo = ds.getRepository(Listing);
- 
+
   const sampleUsers = await userRepo.find({ take: 20, select: { id: true } });
-  const sampleListings = await listingRepo.find({ take: 20, select: { id: true } });
- 
+  const sampleListings = await listingRepo.find({
+    take: 20,
+    select: { id: true },
+  });
+
   if (!sampleUsers.length || !sampleListings.length) {
     throw new Error('Brak danych w bazie — sprawdź seeding');
   }
- 
+
   const userId = sampleUsers[0].id;
   const listingId = sampleListings[0].id;
- 
+
   const allBenches: Array<{ name: string; bench: BenchInstance }> = [];
 
- 
   // 1. findOne User
   const b1 = new Bench({ time: BENCH_TIME_MS });
   b1.add('TypeORM │ findOneBy({ id })', async () => {
@@ -292,7 +325,7 @@ async function main(): Promise<void> {
     );
   });
   allBenches.push({ name: '1. findOne User by ID', bench: b1 });
- 
+
   // 2. findMany Users
   const b2 = new Bench({ time: BENCH_TIME_MS });
   b2.add('TypeORM │ find({ take: 100 })', async () => {
@@ -304,15 +337,20 @@ async function main(): Promise<void> {
     );
   });
   allBenches.push({ name: '2. findMany Users (100 rows)', bench: b2 });
- 
+
   // 3. findOne Listing (eager: author + carDetails + images)
   const b3 = new Bench({ time: BENCH_TIME_MS });
-  b3.add('TypeORM │ findOneBy (eager: author + carDetails + images)', async () => {
-    await listingRepo.findOneBy({ id: listingId });
-  });
-  b3.add('Raw SQL │ SELECT + LEFT JOIN (author, carDetails, images)', async () => {
-    await pool.query(
-      `SELECT
+  b3.add(
+    'TypeORM │ findOneBy (eager: author + carDetails + images)',
+    async () => {
+      await listingRepo.findOneBy({ id: listingId });
+    },
+  );
+  b3.add(
+    'Raw SQL │ SELECT + LEFT JOIN (author, carDetails, images)',
+    async () => {
+      await pool.query(
+        `SELECT
          l.id, l.title, l.description, l.price, l.status,
         l.location, l."phoneNumber", l."createdAt", l."updatedAt",
          u.id   AS u_id,   u.name AS u_name,   u.email AS u_email,
@@ -325,11 +363,12 @@ async function main(): Promise<void> {
        LEFT JOIN car_details    cd ON cd.id = l."carDetailsId"
        LEFT JOIN listing_image  li ON li."listingId" = l.id
        WHERE l.id = $1`,
-      [listingId],
-    );
-  });
+        [listingId],
+      );
+    },
+  );
   allBenches.push({ name: '3. findOne Listing (eager relations)', bench: b3 });
- 
+
   // 4. findMany Listings (eager)
   const b4 = new Bench({ time: BENCH_TIME_MS });
   b4.add('TypeORM │ find({ take: 50 }) eager', async () => {
@@ -350,17 +389,19 @@ async function main(): Promise<void> {
     );
   });
   allBenches.push({ name: '4. findMany Listings 50 (eager)', bench: b4 });
- 
+
   // 5. Filter by status
   const b5 = new Bench({ time: BENCH_TIME_MS });
   b5.add('TypeORM │ findBy({ status: ACTIVE })', async () => {
     await listingRepo.findBy({ status: ListingStatus.ACTIVE });
   });
   b5.add("Raw SQL │ WHERE status = 'active'", async () => {
-    await pool.query(`SELECT id, title, price, status, location FROM listing WHERE status = 'active'`);
+    await pool.query(
+      `SELECT id, title, price, status, location FROM listing WHERE status = 'active'`,
+    );
   });
   allBenches.push({ name: '5. Filter by status=ACTIVE', bench: b5 });
- 
+
   // 6. COUNT by status
   const b6 = new Bench({ time: BENCH_TIME_MS });
   b6.add('TypeORM │ QueryBuilder + groupBy(status)', async () => {
@@ -372,10 +413,12 @@ async function main(): Promise<void> {
       .getRawMany();
   });
   b6.add('Raw SQL │ GROUP BY status', async () => {
-    await pool.query(`SELECT status, COUNT(*) AS count FROM listing GROUP BY status`);
+    await pool.query(
+      `SELECT status, COUNT(*) AS count FROM listing GROUP BY status`,
+    );
   });
   allBenches.push({ name: '6. Aggregate: COUNT by status', bench: b6 });
- 
+
   // 7. AVG/MIN/MAX by brand
   const b7 = new Bench({ time: BENCH_TIME_MS });
   b7.add('TypeORM │ QueryBuilder AVG/MIN/MAX + JOIN CarDetails', async () => {
@@ -402,8 +445,11 @@ async function main(): Promise<void> {
        GROUP BY cd.brand`,
     );
   });
-  allBenches.push({ name: '7. Aggregate: AVG/MIN/MAX price by brand', bench: b7 });
- 
+  allBenches.push({
+    name: '7. Aggregate: AVG/MIN/MAX price by brand',
+    bench: b7,
+  });
+
   // 8. Bulk Insert
   const b8 = new Bench({ time: BENCH_TIME_MS });
   b8.add(`TypeORM │ save() ${BULK_SIZE} Users (batch)`, async () => {
@@ -416,7 +462,7 @@ async function main(): Promise<void> {
       }),
     );
     const saved = await userRepo.save(batch);
-    await userRepo.delete(saved.map(u => u.id));
+    await userRepo.delete(saved.map((u) => u.id));
   });
   b8.add(`Raw SQL │ INSERT ${BULK_SIZE} Users (multi-value)`, async () => {
     const placeholders: string[] = [];
@@ -435,20 +481,20 @@ async function main(): Promise<void> {
     await pool.query(`DELETE FROM "user" WHERE id = ANY($1)`, [ids]);
   });
   allBenches.push({ name: `8. Bulk Insert ${BULK_SIZE} Users`, bench: b8 });
- 
+
   // 9. Update
   const b9 = new Bench({ time: BENCH_TIME_MS });
   b9.add('TypeORM │ update(id, partial)', async () => {
     await userRepo.update(userId, { name: `Updated ${Date.now()}` });
   });
   b9.add('Raw SQL │ UPDATE SET name WHERE id', async () => {
-    await pool.query(
-      `UPDATE "user" SET name = $1 WHERE id = $2`,
-      [`Updated ${Date.now()}`, userId],
-    );
+    await pool.query(`UPDATE "user" SET name = $1 WHERE id = $2`, [
+      `Updated ${Date.now()}`,
+      userId,
+    ]);
   });
   allBenches.push({ name: '9. Update single User', bench: b9 });
- 
+
   // 10. Delete cycle
   const b10 = new Bench({ time: BENCH_TIME_MS });
   b10.add('TypeORM │ save() + remove()', async () => {
@@ -469,8 +515,11 @@ async function main(): Promise<void> {
     );
     await pool.query(`DELETE FROM "user" WHERE id = $1`, [res.rows[0].id]);
   });
-  allBenches.push({ name: '10. Delete User (insert→delete cycle)', bench: b10 });
- 
+  allBenches.push({
+    name: '10. Delete User (insert→delete cycle)',
+    bench: b10,
+  });
+
   // 11. Transaction
   const b11 = new Bench({ time: BENCH_TIME_MS });
   b11.add('TypeORM │ queryRunner transaction', async () => {
@@ -480,10 +529,15 @@ async function main(): Promise<void> {
     try {
       const email = randomEmail();
       // Fix #3 — qr.manager.save zwraca unknown[], rzutujemy na User
-      const newUser = await qr.manager.save(
+      const newUser = (await qr.manager.save(
         User,
-        userRepo.create({ name: 'TX', email, password: 'x', accountStatus: 'unverified' }),
-      ) as User;
+        userRepo.create({
+          name: 'TX',
+          email,
+          password: 'x',
+          accountStatus: 'unverified',
+        }),
+      )) as User;
       await qr.manager.update(User, userId, { accountStatus: 'verified' });
       await qr.commitTransaction();
       await qr.manager.delete(User, newUser.id);
@@ -515,7 +569,7 @@ async function main(): Promise<void> {
     }
   });
   allBenches.push({ name: '11. Transaction (INSERT + UPDATE)', bench: b11 });
- 
+
   // 12. Search ILIKE
   const b12 = new Bench({ time: BENCH_TIME_MS });
   b12.add('TypeORM │ QueryBuilder LIKE title + filter status', async () => {
@@ -539,11 +593,13 @@ async function main(): Promise<void> {
     );
   });
   allBenches.push({ name: '12. Search ILIKE + filter + JOIN', bench: b12 });
- 
+
   // ─── URUCHOM ──────────────────────────────────────────────────────────────
- 
-  console.log(`▶  Uruchamianie ${allBenches.length} benchmarków (${BENCH_TIME_MS / 1000}s każdy)...\n`);
- 
+
+  console.log(
+    `▶  Uruchamianie ${allBenches.length} benchmarków (${BENCH_TIME_MS / 1000}s każdy)...\n`,
+  );
+
   for (const { name, bench } of allBenches) {
     process.stdout.write(`  ⏱  ${name} ... `);
     // Fix #4 — bench.warmup() zwraca Boolean w nowszych wersjach tinybench,
@@ -553,13 +609,19 @@ async function main(): Promise<void> {
     // Fix #5 — bench.name jest readonly, przekazujemy label jako argument funkcji
     printResults(name, bench);
   }
- 
+
   // ─── PODSUMOWANIE ─────────────────────────────────────────────────────────
- 
-  console.log('\n╔══════════════════════════════════════════════════════════════╗');
-  console.log('║                   ZBIORCZE PODSUMOWANIE                     ║');
-  console.log('╚══════════════════════════════════════════════════════════════╝\n');
- 
+
+  console.log(
+    '\n╔══════════════════════════════════════════════════════════════╗',
+  );
+  console.log(
+    '║                   ZBIORCZE PODSUMOWANIE                     ║',
+  );
+  console.log(
+    '╚══════════════════════════════════════════════════════════════╝\n',
+  );
+
   const summary = allBenches.map(({ name, bench }) => {
     const [typeorm, raw] = bench.tasks;
     // Fix #6 — używamy getSuccessResult zamiast .result! żeby zawęzić union type
@@ -568,14 +630,16 @@ async function main(): Promise<void> {
     const hasValidMetrics = r1.hz > 0 && r2.hz > 0;
     const ratio = hasValidMetrics ? r1.hz / r2.hz : NaN;
     const winner = hasValidMetrics
-      ? (ratio >= 1 ? '🟠 TypeORM' : '🔵 Raw SQL')
+      ? ratio >= 1
+        ? '🟠 TypeORM'
+        : '🔵 Raw SQL'
       : 'n/d';
     const diff = hasValidMetrics
-      ? (ratio >= 1
+      ? ratio >= 1
         ? `+${((ratio - 1) * 100).toFixed(1)}%`
-        : `-${((1 / ratio - 1) * 100).toFixed(1)}%`)
+        : `-${((1 / ratio - 1) * 100).toFixed(1)}%`
       : 'n/d';
- 
+
     return {
       Test: name,
       'TypeORM ops/s': Math.round(r1.hz).toLocaleString('pl-PL'),
@@ -584,15 +648,15 @@ async function main(): Promise<void> {
       Różnica: diff,
     };
   });
- 
+
   console.table(summary);
- 
+
   await ds.destroy();
   await pool.end();
   console.log('\n✅ Benchmark zakończony. Połączenia zamknięte.\n');
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error('❌ Błąd benchmarku:', err);
   process.exit(1);
 });
