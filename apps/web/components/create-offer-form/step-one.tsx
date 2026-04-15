@@ -3,13 +3,12 @@ import { Car } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@carvia/ui/select";
 import { Input } from "@carvia/ui/input";
 import { Separator } from "@carvia/ui/separator";
-import { BodyType } from "@/app/[slug]/page";
-import { brands } from "@/app/(protected)/create/_hooks/use-create-offer";
 import { Controller, useFormContext } from "react-hook-form";
 import { Field, FieldError, FieldLabel } from "@carvia/ui/field";
 import { Required } from "@/components/required";
 import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxList } from "@carvia/ui/combobox";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@carvia/ui/input-group";
+import { BodyType, BRANDS } from "@carvia/shared";
 
 const bodyTypeOptions = Object.values(BodyType).map((v) => ({
   value: v,
@@ -50,7 +49,7 @@ export const StepOne = () => {
                     <Required />
                   </FieldLabel>
                   <Combobox
-                    items={brands.sort()}
+                    items={BRANDS.sort()}
                     value={field.value}
                     onValueChange={field.onChange}
                     required
