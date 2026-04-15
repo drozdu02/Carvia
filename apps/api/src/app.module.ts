@@ -13,7 +13,7 @@ import { ListingModule } from './listing/listing.module';
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: process.env.DB_HOST ?? 'localhost',
-      port: parseInt(process.env.DB_PORT ?? '5432'),
+      port: parseInt(process.env.DB_PORT ?? '5433'),
       username: process.env.DB_USER ?? 'postgres',
       password: process.env.DB_PASSWORD ?? 'password',
       database: process.env.DB_NAME ?? 'carvia_db',
@@ -24,7 +24,7 @@ import { ListingModule } from './listing/listing.module';
     UserModule,
     EmailModule,
     OtpModule,
-    ListingModule
+    ListingModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -11,39 +11,39 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql
   
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: backend
-    environment:
-      - PORT=${PORT}
-      - DB_HOST=db
-      - DB_PORT=5432
-      - DB_USER=postgres
-      - DB_PASSWORD=password
-      - DB_NAME=carvia_db
-      - JWT_SECRET=${JWT_SECRET}
-      - EMAIL_HOST=${EMAIL_HOST}
-      - EMAIL_PORT=${EMAIL_PORT}
-      - EMAIL_SECURE=${EMAIL_SECURE}
-      - EMAIL_USER=${EMAIL_USER}
-      - EMAIL_PASS=${EMAIL_PASS}
-    ports:
-      - "4000:4000"
-    depends_on:
-      - db
-  pgadmin:
-    image: dpage/pgadmin4
-    restart: always
-    container_name: pgadmin
-    environment:
-      - PGADMIN_DEFAULT_EMAIL=user@domain.com
-      - PGADMIN_DEFAULT_PASSWORD=admin
-    ports:
-      - "5050:80"
-    depends_on:
-      - db
+#  app:
+#    build:
+#      context: .
+#      dockerfile: Dockerfile
+#    container_name: backend
+#    environment:
+#      - PORT=${PORT}
+#      - DB_HOST=db
+#      - DB_PORT=5432
+#      - DB_USER=postgres
+#      - DB_PASSWORD=password
+#      - DB_NAME=carvia_db
+#      - JWT_SECRET=${JWT_SECRET}
+#      - EMAIL_HOST=${EMAIL_HOST}
+#      - EMAIL_PORT=${EMAIL_PORT}
+#      - EMAIL_SECURE=${EMAIL_SECURE}
+#      - EMAIL_USER=${EMAIL_USER}
+#      - EMAIL_PASS=${EMAIL_PASS}
+#    ports:
+#      - "4000:4000"
+#    depends_on:
+#      - db
+#  pgadmin:
+#    image: dpage/pgadmin4
+#    restart: always
+#    container_name: pgadmin
+#    environment:
+#      - PGADMIN_DEFAULT_EMAIL=user@domain.com
+#      - PGADMIN_DEFAULT_PASSWORD=admin
+#    ports:
+#      - "5050:80"
+#    depends_on:
+#      - db
 
 volumes:
   postgres_data:

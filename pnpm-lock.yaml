@@ -36,6 +36,9 @@ importers:
         specifier: ^7.8.1
         version: 7.8.2
     devDependencies:
+      '@carvia/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       '@eslint/eslintrc':
         specifier: ^3.2.0
         version: 3.3.5
@@ -163,6 +166,9 @@ importers:
       '@carvia/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
+      '@carvia/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       '@carvia/tailwind-config':
         specifier: workspace:*
         version: link:../../packages/tailwind-config
@@ -235,6 +241,21 @@ importers:
       typescript-eslint:
         specifier: ^8.50.0
         version: 8.57.1(eslint@9.39.4(jiti@2.6.1))(typescript@5.9.2)
+
+  packages/shared:
+    devDependencies:
+      '@carvia/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@carvia/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/node':
+        specifier: ^22.15.3
+        version: 22.19.15
+      typescript:
+        specifier: 5.9.2
+        version: 5.9.2
 
   packages/tailwind-config:
     dependencies:
