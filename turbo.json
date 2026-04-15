@@ -14,12 +14,8 @@
       "dependsOn": ["^check-types"]
     },
     "dev": {
-      "dependsOn": ["dev:db"],
       "cache": false,
       "persistent": true
-    },
-    "dev:db": {
-      "cache": false
     }
   }
 }
