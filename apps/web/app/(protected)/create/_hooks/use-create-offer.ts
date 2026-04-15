@@ -5,161 +5,13 @@ import { env } from "@/env";
 import { apiFetch } from "@/lib/api-fetch";
 import DOMPurify from "isomorphic-dompurify";
 import { useState } from "react";
-
-export const brands: string[] = [
-  "Toyota",
-  "Volkswagen",
-  "Ford",
-  "Honda",
-  "Chevrolet",
-  "Nissan",
-  "BMW",
-  "Mercedes-Benz",
-  "Audi",
-  "Hyundai",
-  "Kia",
-  "Peugeot",
-  "Renault",
-  "Citroën",
-  "Fiat",
-  "Skoda",
-  "SEAT",
-  "Cupra",
-  "Volvo",
-  "Mazda",
-  "Subaru",
-  "Suzuki",
-  "Mitsubishi",
-  "Lexus",
-  "Infiniti",
-  "Acura",
-  "Genesis",
-  "Dacia",
-  "Alfa Romeo",
-  "Lancia",
-  "Ferrari",
-  "Lamborghini",
-  "Maserati",
-  "Pagani",
-  "Bugatti",
-  "McLaren",
-  "Aston Martin",
-  "Bentley",
-  "Rolls-Royce",
-  "Mini",
-  "Jaguar",
-  "Land Rover",
-  "Porsche",
-  "Opel",
-  "Vauxhall",
-  "Chrysler",
-  "Dodge",
-  "Jeep",
-  "Ram",
-  "Cadillac",
-  "GMC",
-  "Buick",
-  "Lincoln",
-  "Tesla",
-  "Rivian",
-  "Lucid",
-  "Polestar",
-  "BYD",
-  "NIO",
-  "XPeng",
-  "Geely",
-  "Great Wall",
-  "Chery",
-  "SAIC",
-  "BAIC",
-  "FAW",
-  "Dongfeng",
-  "Haval",
-  "Wuling",
-  "Zotye",
-  "Tata",
-  "Mahindra",
-  "Maruti Suzuki",
-  "Perodua",
-  "Proton",
-  "Holden",
-  "HSV",
-  "Isuzu",
-  "Scion",
-  "Smart",
-  "Maybach",
-  "Hummer",
-  "Saturn",
-  "Oldsmobile",
-  "Pontiac",
-  "Saab",
-  "Rover",
-  "MG",
-  "Daewoo",
-  "SsangYong",
-  "Koenigsegg",
-  "Rimac",
-  "Lotus",
-  "TVR",
-  "Morgan",
-  "Caterham",
-  "BAC",
-  "De Tomaso",
-  "Spyker",
-  "Artega",
-  "Wiesmann",
-  "Ginetta",
-  "Ascari",
-  "Saleen",
-  "SSC",
-  "Vector",
-  "Panoz",
-  "Fisker",
-  "Aptera",
-  "VinFast",
-  "Hongqi",
-  "Aixam",
-  "Ligier",
-  "Microcar",
-  "Tazzari",
-  "Zenos",
-  "Donkervoort",
-  "Dallara",
-  "Brabus",
-  "Alpina",
-  "ABT",
-];
-
-export enum FuelType {
-  PETROL = "PETROL",
-  DIESEL = "DIESEL",
-  ELECTRIC = "ELECTRIC",
-  HYBRID = "HYBRID",
-  LPG = "LPG",
-}
-
-export enum Transmission {
-  MANUAL = "MANUAL",
-  AUTOMATIC = "AUTOMATIC",
-  SEMI_AUTOMATIC = "SEMI_AUTOMATIC",
-}
-
-export enum BodyType {
-  SEDAN = "sedan",
-  HATCHBACK = "hatchback",
-  SUV = "suv",
-  COUPE = "coupe",
-  CONVERTIBLE = "convertible",
-  WAGON = "wagon",
-  VAN = "van",
-  PICKUP = "pickup",
-}
+import { BodyType, BRANDS, FuelType, Transmission } from "@carvia/shared";
 
 const fuelTypeEnum = z.enum(FuelType);
 
 const transmissionEnum = z.enum(Transmission);
 
-const brandEnum = z.enum(brands);
+const brandEnum = z.enum(BRANDS);
 
 const bodyTypeEnum = z.enum(BodyType);
 
@@ -300,5 +152,13 @@ export const useCreateOffer = () => {
     console.log(dat);
   });
 
-  return { control: form.control, onSubmit, isSubmitting: form.formState.isSubmitting, nextStep, prevStep, step, form };
+  return {
+    control: form.control,
+    onSubmit,
+    isSubmitting: form.formState.isSubmitting,
+    nextStep,
+    prevStep,
+    step,
+    form,
+  };
 };
