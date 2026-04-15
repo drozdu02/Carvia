@@ -2,20 +2,8 @@
 
 import { Grid3X3, List, SlidersHorizontal } from "lucide-react";
 import { Button } from "@carvia/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@carvia/ui/select";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@carvia/ui/sheet";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@carvia/ui/select";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@carvia/ui/sheet";
 import { ListingsFilters } from "@/components/listings/car-listings-filters";
 
 interface ListingsHeaderProps {
@@ -47,12 +35,14 @@ export const ListingsHeader = ({
       </div>
       <div className="flex items-center gap-3">
         <Sheet>
-          <SheetTrigger>
-            <Button variant="outline" size="sm" className="lg:hidden">
-              <SlidersHorizontal className="mr-2 h-4 w-4" />
-              Filters
-            </Button>
-          </SheetTrigger>
+          <SheetTrigger
+            render={
+              <Button variant="outline" size="sm" className="lg:hidden">
+                <SlidersHorizontal className="mr-2 h-4 w-4" />
+                Filters
+              </Button>
+            }
+          />
           <SheetContent side="left" className="w-80 overflow-y-auto p-4">
             <SheetHeader>
               <SheetTitle>Filters</SheetTitle>
