@@ -39,6 +39,19 @@ export class ListingController {
           normalized.carDetails[field] = Number(normalized.carDetails[field]);
         }
       }
+
+      const equipment = normalized.carDetails.equipment;
+      if (equipment !== undefined && !Array.isArray(equipment)) {
+        if (typeof equipment === 'string') {
+          try {
+            normalized.carDetails.equipment = JSON.parse(equipment);
+          } catch {
+            normalized.carDetails.equipment = [equipment];
+          }
+        } else {
+          normalized.carDetails.equipment = [equipment];
+        }
+      }
     }
 
     return normalized as CreateListingDto;
@@ -47,6 +60,12 @@ export class ListingController {
   @Get()
   findAll(@Query() filters: FilterListingDto){
     return this.listingService.findAll(filters);
+  }
+
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  findMine(@Request() req) {
+    return this.listingService.findByAuthorId(req.user.id);
   }
 
   @Get(':id')

@@ -7,6 +7,7 @@ import { OtpModule } from 'src/otp/otp.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from 'src/user/entity/user.entity';
 import { RefreshTokenGuard } from './guards/refresh-token.guard';
+import { JwtAuthGuard } from './guards/jwt-auth.guard';
 
 @Module({
   imports: [
@@ -19,7 +20,7 @@ import { RefreshTokenGuard } from './guards/refresh-token.guard';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, RefreshTokenGuard],
-  exports: [JwtModule],
+  providers: [AuthService, RefreshTokenGuard, JwtAuthGuard],
+  exports: [JwtModule, JwtAuthGuard],
 })
 export class AuthModule {}

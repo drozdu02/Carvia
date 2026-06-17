@@ -11,7 +11,7 @@ export const CarDescription = ({ description }: CarDescriptionProps) => {
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-lg">Description</CardTitle>
+        <CardTitle className="text-lg">Opis</CardTitle>
       </CardHeader>
       <CardContent>
         <div

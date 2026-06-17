@@ -1,5 +1,10 @@
 import { Activity, Car, Fuel, Gauge, Settings, Zap } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@carvia/ui/card";
+import {
+  formatBodyType,
+  formatFuelType,
+  formatTransmission,
+} from "@/lib/car-labels";
 
 interface CarKeySpecsProps {
   mileage: number;
@@ -19,12 +24,12 @@ export const CarKeySpecs = ({
   power,
 }: CarKeySpecsProps) => {
   const specs = [
-    { label: "Mileage", value: `${mileage} km`, icon: Gauge },
-    { label: "Fuel type", value: fuelType, icon: Fuel },
-    { label: "Transmission", value: transmission, icon: Settings },
-    { label: "Body type", value: bodyType, icon: Car },
-    { label: "Engine size", value: `${engineSize} cm³`, icon: Activity },
-    { label: "Power", value: `${power} KM`, icon: Zap },
+    { label: "Przebieg", value: `${mileage.toLocaleString("pl-PL")} km`, icon: Gauge },
+    { label: "Rodzaj paliwa", value: formatFuelType(fuelType), icon: Fuel },
+    { label: "Skrzynia biegów", value: formatTransmission(transmission), icon: Settings },
+    { label: "Typ nadwozia", value: formatBodyType(bodyType), icon: Car },
+    { label: "Pojemność silnika", value: `${engineSize.toLocaleString("pl-PL")} cm³`, icon: Activity },
+    { label: "Moc", value: `${power} KM`, icon: Zap },
   ];
 
   return (

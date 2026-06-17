@@ -7,6 +7,7 @@ import { UserModule } from './user/user.module';
 import { EmailModule } from './email/email.module';
 import { OtpModule } from './otp/otp.module';
 import { ListingModule } from './listing/listing.module';
+import { PredictModule } from './predict/predict.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { ListingModule } from './listing/listing.module';
     EmailModule,
     OtpModule,
     ListingModule,
+    PredictModule,
   ],
   controllers: [AppController],
   providers: [AppService],

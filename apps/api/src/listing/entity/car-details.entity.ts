@@ -1,7 +1,7 @@
 import { Column, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn, } from 'typeorm';
 import { Listing } from './listing.entity';
 import { Car } from './car.entity';
-import { BodyType, FuelType, Transmission } from '@carvia/shared';
+import { BodyType, CarEquipment, FuelType, Transmission } from '@carvia/shared';
 
 @Entity()
 export class CarDetails {
@@ -41,6 +41,9 @@ export class CarDetails {
 
   @Column()
   doors!: number;
+
+  @Column('text', { array: true, default: [] })
+  equipment!: CarEquipment[];
 
   @OneToOne(() => Listing, (listing) => listing.carDetails, {
     onDelete: 'CASCADE',

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { CarOfferForm } from "@/components/create-offer-form/full-form";
 
 export const metadata: Metadata = {
-  title: "Create offer - Carvia",
-  description: "Create a new car offer on Carvia",
+  title: "Dodaj ogłoszenie - Carvia",
+  description: "Wystaw nowe ogłoszenie sprzedaży samochodu na Carvia",
 };
 
 const CreateOfferPage = () => {

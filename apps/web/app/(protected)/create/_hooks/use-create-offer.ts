@@ -5,108 +5,131 @@ import { env } from "@/env";
 import { apiFetch } from "@/lib/api-fetch";
 import DOMPurify from "isomorphic-dompurify";
 import { useState } from "react";
-import { BodyType, BRANDS, FuelType, Transmission } from "@carvia/shared";
-
-const fuelTypeEnum = z.enum(FuelType);
-
-const transmissionEnum = z.enum(Transmission);
-
-const brandEnum = z.enum(BRANDS);
-
-const bodyTypeEnum = z.enum(BodyType);
+import { useRouter } from "next/navigation";
+import {
+  BodyType,
+  BRANDS,
+  CAR_EQUIPMENT_VALUES,
+  CarEquipment,
+  FuelType,
+  Transmission,
+} from "@carvia/shared";
 
 const currentYear = new Date().getFullYear();
 
-// const createOfferSchema = z.object({
-//   title: z.string().min(1, "Title is required"),
-//   description: z.string().min(1, "Description is required"),
-//   price: z.number().min(1, "Price must be a greater than  0"),
-//   location: z.string().min(1, "Location is required"),
-//   category: z.string().min(1, "Category is required"),
-//   phoneNumber: z.string().min(1, "Phone number is required"),
-//   carDetails: z.object({
-//     brand: brandEnum,
-//     model: z.string().min(1, "Model is required"),
-//     year: z.number().min(1885).max(currentYear).optional(),
-//     mileage: z.number().min(0).optional(),
-//     fuelType: fuelTypeEnum,
-//     transmission: transmissionEnum,
-//     bodyType: bodyTypeEnum,
-//     engineSize: z.number().min(0).optional(),
-//     power: z.number().min(0).optional(),
-//     color: z.string().min(1, "Color is required").optional(),
-//     vin: z.string().min(1, "VIN is required"),
-//     doors: z.number().min(1).max(5).optional(),
-//   }),
-//   images: z.file().array().optional(),
-// });
+const carDetailsSchema = z.object({
+  brand: z.enum(BRANDS as [string, ...string[]], {
+    error: "Wybierz markę",
+  }),
+  model: z.string().min(1, "Podaj model"),
+  year: z
+    .number({ error: "Podaj rok produkcji" })
+    .min(1885, "Podaj prawidłowy rok")
+    .max(currentYear, "Rok nie może być z przyszłości"),
+  mileage: z.number({ error: "Podaj przebieg" }).min(0, "Przebieg nie może być ujemny"),
+  fuelType: z.enum(Object.values(FuelType) as [FuelType, ...FuelType[]], {
+    error: "Wybierz rodzaj paliwa",
+  }),
+  transmission: z.enum(
+    Object.values(Transmission) as [Transmission, ...Transmission[]],
+    { error: "Wybierz skrzynię biegów" },
+  ),
+  bodyType: z.enum(Object.values(BodyType) as [BodyType, ...BodyType[]], {
+    error: "Wybierz typ nadwozia",
+  }),
+  engineSize: z.number({ error: "Podaj pojemność silnika" }).min(1),
+  power: z.number({ error: "Podaj moc silnika" }).min(1),
+  color: z.string().min(1, "Podaj kolor"),
+  vin: z.string().length(17, "VIN musi mieć 17 znaków"),
+  doors: z
+    .number({ error: "Podaj liczbę drzwi" })
+    .min(2, "Minimum 2 drzwi")
+    .max(5, "Maksymalnie 5 drzwi"),
+  equipment: z
+    .array(
+      z.enum(
+        CAR_EQUIPMENT_VALUES as [CarEquipment, ...CarEquipment[]],
+      ),
+    )
+    .optional(),
+});
+
+const listingSchema = z.object({
+  title: z.string().min(1, "Podaj tytuł ogłoszenia"),
+  description: z.string().min(1, "Podaj opis ogłoszenia"),
+  price: z.number({ error: "Podaj cenę" }).min(1, "Cena musi być większa od 0"),
+  location: z.string().min(1, "Podaj lokalizację"),
+  category: z.string().min(1, "Wybierz kategorię"),
+  phoneNumber: z.string().min(9, "Podaj numer telefonu"),
+});
+
+const fullSchema = listingSchema
+  .extend({ carDetails: carDetailsSchema })
+  .extend({
+    images: z
+      .array(z.instanceof(File))
+      .min(1, "Dodaj co najmniej jedno zdjęcie")
+      .optional(),
+  });
+
+export type CreateOfferFormValues = z.infer<typeof fullSchema>;
+
+const step1Fields = [
+  "carDetails.brand",
+  "carDetails.model",
+  "carDetails.year",
+  "carDetails.mileage",
+  "carDetails.fuelType",
+  "carDetails.transmission",
+  "carDetails.bodyType",
+  "carDetails.engineSize",
+  "carDetails.power",
+  "carDetails.color",
+  "carDetails.vin",
+  "carDetails.doors",
+] as const;
+
+const step2Fields = Object.keys(listingSchema.shape) as (keyof z.infer<
+  typeof listingSchema
+>)[];
 
 export const useCreateOffer = () => {
   const [step, setStep] = useState(1);
+  const router = useRouter();
 
-  const step1 = z.object({
-    title: z.string().min(1, "Title is required"),
-    description: z.string().min(1, "Description is required"),
-    price: z.number().min(1, "Price must be a greater than  0"),
-    location: z.string().min(1, "Location is required"),
-    category: z.string().min(1, "Category is required"),
-    phoneNumber: z.string().min(1, "Phone number is required"),
-  });
-
-  const step2 = z.object({
-    carDetails: z.object({
-      brand: brandEnum,
-      model: z.string().min(1, "Model is required"),
-      year: z.number().min(1885).max(currentYear).optional(),
-      mileage: z.number().min(0).optional(),
-      fuelType: fuelTypeEnum,
-      transmission: transmissionEnum,
-      bodyType: bodyTypeEnum,
-      engineSize: z.number().min(0).optional(),
-      power: z.number().min(0).optional(),
-      color: z.string().min(1, "Color is required").optional(),
-      vin: z.string().min(1, "VIN is required"),
-      doors: z.number().min(1).max(5).optional(),
-    }),
-  });
-
-  const step3 = z.object({
-    images: z.file().array().optional(),
-  });
-
-  const schemas = [step1, step2, step3];
-  const fullSchema = step1.extend(step2.shape).extend(step3.shape);
-
-  const form = useForm<z.infer<typeof fullSchema>>({
-    resolver: zodResolver(schemas[step - 1]),
+  const form = useForm<CreateOfferFormValues>({
+    resolver: zodResolver(fullSchema),
     mode: "onChange",
     defaultValues: {
-      title: "Test",
-      description: "test",
-      price: 1234,
-      location: "Waw",
-      category: "test",
-      phoneNumber: "123456789",
+      title: "",
+      description: "",
+      price: undefined,
+      location: "",
+      category: "",
+      phoneNumber: "",
       carDetails: {
-        brand: "Toyota",
-        model: "123",
-        year: 2020,
-        mileage: 1234,
-        fuelType: FuelType.ELECTRIC,
-        transmission: Transmission.AUTOMATIC,
-        bodyType: BodyType.SUV,
-        engineSize: 123,
-        power: 123,
-        color: "blue",
-        vin: "123ee",
-        doors: 4,
+        brand: "",
+        model: "",
+        year: undefined,
+        mileage: undefined,
+        fuelType: undefined,
+        transmission: undefined,
+        bodyType: undefined,
+        engineSize: undefined,
+        power: undefined,
+        color: "",
+        vin: "",
+        doors: undefined,
+        equipment: [],
       },
       images: [],
     },
   });
 
   const nextStep = async () => {
-    const isValid = await form.trigger();
+    const fields =
+      step === 1 ? [...step1Fields] : step === 2 ? [...step2Fields] : [];
+    const isValid = fields.length === 0 || (await form.trigger(fields));
 
     if (isValid) setStep((prev) => prev + 1);
   };
@@ -116,6 +139,10 @@ export const useCreateOffer = () => {
   };
 
   const onSubmit = form.handleSubmit(async (data) => {
+    const imagesValid = await form.trigger("images");
+    if (!imagesValid) return;
+
+    try {
     const formData = new FormData();
     formData.append("title", data.title);
     formData.append(
@@ -129,27 +156,34 @@ export const useCreateOffer = () => {
     formData.append("category", data.category);
     formData.append("phoneNumber", data.phoneNumber);
 
-    Object.entries(data.carDetails).forEach(([key, value]) => {
-      formData.append(`carDetails[${key}]`, String(value));
-    });
+    formData.append("carDetails", JSON.stringify(data.carDetails));
 
     if (data.images && data.images.length > 0) {
-      Array.from(data.images).forEach((file) => {
+      data.images.forEach((file) => {
         formData.append("images", file);
       });
     }
 
-    const resData = await apiFetch(
-      `${env.NEXT_PUBLIC_API_URL}/listing/create`,
-      {
-        method: "POST",
-        body: formData,
-      },
-    );
+    const res = await apiFetch(`${env.NEXT_PUBLIC_API_URL}/listing/create`, {
+      method: "POST",
+      body: formData,
+    });
 
-    const dat = await resData.json();
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      const message = Array.isArray(body?.message)
+        ? body.message.join(", ")
+        : body?.message || "Nie udało się dodać ogłoszenia";
+      throw new Error(message);
+    }
 
-    console.log(dat);
+    router.push("/");
+    } catch (error) {
+      form.setError("root", {
+        message:
+          error instanceof Error ? error.message : "Nie udało się dodać ogłoszenia",
+      });
+    }
   });
 
   return {

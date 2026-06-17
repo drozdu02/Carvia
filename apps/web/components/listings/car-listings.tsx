@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { ListingsHeader } from "@/components/listings/car-listings-header";
 import { CarListingsRow } from "@/components/listings/car-listings-row";
 import { CarListingsCard } from "@/components/listings/car-listings-card";
-import { Listing } from "@/app/[slug]/page";
+import { Listing } from "@/lib/listing";
 
 interface CarListing {
   listings: Listing[];
@@ -15,11 +15,17 @@ export const CarListings = ({ listings }: CarListing) => {
 
   return (
     <div className="flex-1">
-      <ListingsHeader
-        totalResults={listings.length}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
-      />
+      <Suspense
+        fallback={
+          <div className="text-sm text-muted-foreground">Ładowanie...</div>
+        }
+      >
+        <ListingsHeader
+          totalResults={listings.length}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+        />
+      </Suspense>
 
       <div className="mt-6">
         {viewMode === "grid" ? (

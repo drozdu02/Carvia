@@ -5,7 +5,8 @@ import Link from "next/link";
 import { Calendar, Fuel, Gauge, Heart, MapPin, Settings2 } from "lucide-react";
 import { Card } from "@carvia/ui/card";
 import { Button, buttonVariants } from "@carvia/ui/button";
-import { Listing } from "@/app/[slug]/page";
+import { Listing } from "@/lib/listing";
+import { formatFuelType, formatTransmission } from "@/lib/car-labels";
 import CarPlaceholderLight from "@/assets/car-placeholder-light.png";
 import { useFavorite } from "@/hooks/use-favorite";
 
@@ -82,11 +83,11 @@ export const CarListingsCard = ({ listing }: CarListingCardProps) => {
           </div>
           <div className="flex items-center gap-1.5">
             <Fuel className="h-4 w-4" />
-            <span>{listing.carDetails.fuelType}</span>
+            <span>{formatFuelType(listing.carDetails.fuelType)}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <Settings2 className="h-4 w-4" />
-            <span>{listing.carDetails.transmission}</span>
+            <span>{formatTransmission(listing.carDetails.transmission)}</span>
           </div>
         </div>
         <div className="mt-3 flex items-center gap-1.5 text-sm text-muted-foreground">

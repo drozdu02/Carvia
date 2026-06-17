@@ -15,6 +15,7 @@ import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 import { OtpService } from 'src/otp/otp.service';
 import { randomUUID } from 'crypto';
+import { VerifyEmailDto } from './dto/verify-email.dto';
 
 @Injectable()
 export class AuthService {
@@ -41,35 +42,14 @@ export class AuthService {
             }
 
             if (user.accountStatus === 'unverified') {
-                if (!loginDto.otp) {
-                    return {
-                        message: 'Account is unverified. Please provide OTP sent to your email.',
-                    };
-                }
-
-                await this.verifyToken(user.id, loginDto.otp);
-                user.accountStatus = 'verified';
+                return {
+                    message: 'Account is unverified. Verify your account using /auth/verify-account.',
+                    requiresVerification: true,
+                    email: user.email,
+                };
             }
 
-            const payload = {id: user.id, email: user.email};
-            const accessToken = this.jwtService.sign(payload, { expiresIn: '15m' });
-            const refreshToken = this.jwtService.sign(
-                { ...payload, jti: randomUUID() },
-                { expiresIn: '7d' },
-            );
-            
-            const expiresAt = new Date();
-            expiresAt.setDate(expiresAt.getDate() + 7);
-            user.refreshToken = refreshToken;
-            user.refreshTokenExpiresAt = expiresAt;
-            await this.userRepository.save(user);
-
-            return{
-                accessToken,
-                refreshToken,
-                user: user.id,
-                email: user.email,
-            }
+            return this.issueTokensForUser(user);
 
         }catch(error){
             if (
@@ -81,6 +61,42 @@ export class AuthService {
             }
             throw new BadRequestException('Login failed');
         }
+    }
+
+
+    async verifyAccount(verifyEmailDto: VerifyEmailDto) {
+        const user = await this.userRepository.findOne({
+            where: { email: verifyEmailDto.email },
+        });
+
+        if (!user) {
+            throw new NotFoundException('User not found with provided email');
+        }
+
+        if (user.accountStatus === 'verified') {
+            return {
+                message: 'Account is already verified. Please log in.',
+                email: user.email,
+            };
+        }
+
+        await this.verifyToken(user.id, verifyEmailDto.otp);
+
+        return {
+            message: 'Account verified successfully. Please log in.',
+            email: user.email,
+        };
+    }
+
+    async resetPassword(token: string, newPassword: string): Promise<string>{
+        const userId = await this.otpService.validateResetPassword(token);
+        const user = await this.userRepository.findOne({where: {id: userId}});
+        if (!user){
+            throw new NotFoundException('Invalid or expired reset token');
+        }
+        user.password = await bcrypt.hash(newPassword, 10);
+        await this.userRepository.save(user);
+        return 'Password reset successfully';
     }
 
     async verifyToken(userId: number, token: string){
@@ -96,15 +112,27 @@ export class AuthService {
         }
     }
 
-    async resetPassword(token: string, newPassword: string): Promise<string>{
-        const userId = await this.otpService.validateResetPassword(token);
-        const user = await this.userRepository.findOne({where: {id: userId}});
-        if (!user){
-            throw new NotFoundException('Invalid or expired reset token');
-        }
-        user.password = await bcrypt.hash(newPassword, 10);
+    private async issueTokensForUser(user: User) {
+        const payload = {id: user.id, email: user.email};
+        const accessToken = this.jwtService.sign(payload, { expiresIn: '15m' });
+        const refreshToken = this.jwtService.sign(
+            { ...payload, jti: randomUUID() },
+            { expiresIn: '7d' },
+        );
+
+        const expiresAt = new Date();
+        expiresAt.setDate(expiresAt.getDate() + 7);
+
+        user.refreshToken = refreshToken;
+        user.refreshTokenExpiresAt = expiresAt;
         await this.userRepository.save(user);
-        return 'Password reset successfully';
+
+        return {
+            accessToken,
+            refreshToken,
+            user: user.id,
+            email: user.email,
+        };
     }
 
     async validateOAuthLogin(profile: any) : Promise<any>{

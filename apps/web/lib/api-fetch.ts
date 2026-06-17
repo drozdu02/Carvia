@@ -1,31 +1,33 @@
-import { refresh } from "@/lib/auth";
-
-const getToken = () => {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem("access_token");
-};
+import { refreshAccessToken } from "@/lib/refresh-token";
+import { redirectToLoginClient } from "@/lib/session";
 
 export const apiFetch = async (
   input: string | URL | Request,
   options?: RequestInit,
 ) => {
-  let accessToken = getToken();
-
-  const makeRequest = async (accessToken: string | null) => {
-    return await fetch(input, {
+  const makeRequest = async () =>
+    fetch(input, {
       ...options,
-      headers: {
-        ...options?.headers,
-        Authorization: `Bearer ${accessToken}`,
-      },
+      credentials: "include",
+      headers: options?.headers,
     });
-  };
 
-  let res = await makeRequest(accessToken);
+  let res = await makeRequest();
 
   if (res.status === 401) {
-    accessToken = await refresh();
-    res = await makeRequest(accessToken);
+    const refreshed = await refreshAccessToken();
+
+    if (!refreshed) {
+      redirectToLoginClient();
+      throw new Error("Sesja wygasła");
+    }
+
+    res = await makeRequest();
+
+    if (res.status === 401) {
+      redirectToLoginClient();
+      throw new Error("Sesja wygasła");
+    }
   }
 
   return res;

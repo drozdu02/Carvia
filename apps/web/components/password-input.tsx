@@ -19,7 +19,7 @@ export const PasswordInput = ({ ...props }: PasswordInputProps) => {
     <InputGroup>
       <InputGroupInput
         type={showPassword ? "text" : "password"}
-        placeholder="Enter your password"
+        placeholder="Wprowadź hasło"
         {...props}
       />
       <InputGroupAddon align="inline-end">
@@ -27,7 +27,7 @@ export const PasswordInput = ({ ...props }: PasswordInputProps) => {
           size="icon-xs"
           variant="ghost"
           onClick={() => setShowPassword((prev) => !prev)}
-          aria-label={showPassword ? "Hide password" : "Show password"}
+          aria-label={showPassword ? "Ukryj hasło" : "Pokaż hasło"}
           disabled={props.disabled}
         >
           {showPassword ? (

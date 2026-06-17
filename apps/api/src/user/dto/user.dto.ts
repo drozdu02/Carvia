@@ -19,4 +19,12 @@ export class UserDto {
 			password: user.password,
 		};
 	}
+
+	static toPublic(user: User) {
+		return {
+			name: user.name,
+			email: user.email,
+			accountStatus: user.accountStatus,
+		};
+	}
 }

@@ -1,9 +1,23 @@
 "use client";
 
+import { Suspense, useMemo } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Grid3X3, List, SlidersHorizontal } from "lucide-react";
 import { Button } from "@carvia/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@carvia/ui/select";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@carvia/ui/sheet";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@carvia/ui/select";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@carvia/ui/sheet";
 import { ListingsFilters } from "@/components/listings/car-listings-filters";
 
 interface ListingsHeaderProps {
@@ -13,11 +27,11 @@ interface ListingsHeaderProps {
 }
 
 const sorts = [
-  { value: "newest", label: "Newest" },
-  { value: "price-asc", label: "Price: ascending" },
-  { value: "price-desc", label: "Price: descending" },
-  { value: "mileage-asc", label: "Mileage: ascending" },
-  { value: "year-desc", label: "Year: newest" },
+  { value: "newest", label: "Najnowsze" },
+  { value: "price-asc", label: "Cena: rosnąco" },
+  { value: "price-desc", label: "Cena: malejąco" },
+  { value: "mileage-asc", label: "Przebieg: rosnąco" },
+  { value: "year-desc", label: "Rok: najnowsze" },
 ];
 
 export const ListingsHeader = ({
@@ -25,39 +39,72 @@ export const ListingsHeader = ({
   viewMode,
   onViewModeChange,
 }: ListingsHeaderProps) => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const currentSort = searchParams.get("sort") ?? "newest";
+
+  const sortItems = useMemo(() => sorts, []);
+
+  const handleSortChange = (value: string | null) => {
+    if (!value) {
+      return;
+    }
+
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("sort", value);
+    router.push(`/?${params.toString()}`);
+  };
+
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h1 className="text-2xl font-bold">Cars</h1>
+        <h1 className="text-2xl font-bold">Samochody</h1>
         <p className="text-muted-foreground">
           {totalResults.toLocaleString("pl-PL")} ogłoszeń
         </p>
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Sheet>
           <SheetTrigger
             render={
               <Button variant="outline" size="sm" className="lg:hidden">
                 <SlidersHorizontal className="mr-2 h-4 w-4" />
-                Filters
+                Filtry
               </Button>
             }
           />
-          <SheetContent side="left" className="w-80 overflow-y-auto p-4">
-            <SheetHeader>
-              <SheetTitle>Filters</SheetTitle>
+          <SheetContent
+            side="left"
+            className="flex w-[min(100vw-2rem,18rem)] flex-col p-4"
+          >
+            <SheetHeader className="mb-4 shrink-0">
+              <SheetTitle>Filtry</SheetTitle>
             </SheetHeader>
-            <div className="mt-6">
-              <ListingsFilters />
+            <div className="min-h-0 flex-1">
+              <Suspense
+                fallback={
+                  <div className="space-y-3 animate-pulse">
+                    <div className="h-6 rounded bg-muted" />
+                    <div className="h-9 rounded bg-muted" />
+                    <div className="h-full rounded bg-muted" />
+                  </div>
+                }
+              >
+                <ListingsFilters />
+              </Suspense>
             </div>
           </SheetContent>
         </Sheet>
-        <Select defaultValue="newest" items={sorts}>
+        <Select
+          value={currentSort}
+          onValueChange={handleSortChange}
+          items={sortItems}
+        >
           <SelectTrigger className="w-45">
-            <SelectValue placeholder="Sort by" />
+            <SelectValue placeholder="Sortuj" />
           </SelectTrigger>
           <SelectContent>
-            {sorts.map((sort) => (
+            {sortItems.map((sort) => (
               <SelectItem key={sort.value} value={sort.value}>
                 {sort.label}
               </SelectItem>

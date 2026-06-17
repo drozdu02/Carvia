@@ -19,7 +19,7 @@ export const SellerCard = ({ name, phone }: SellerCardProps) => {
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-lg">Information about the seller</CardTitle>
+        <CardTitle className="text-lg">Informacje o sprzedawcy</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex items-center gap-4">
@@ -32,19 +32,19 @@ export const SellerCard = ({ name, phone }: SellerCardProps) => {
           <div>
             <h3 className="font-semibold">{name}</h3>
             <Badge variant="secondary" className="mt-1">
-              Private person
+              Osoba prywatna
             </Badge>
           </div>
         </div>
 
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Calendar className="h-4 w-4" />
-          <span>Seller from 2023</span>
+          <span>Sprzedawca od 2023</span>
         </div>
 
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <ShieldCheck className="h-4 w-4 text-green-600" />
-          <span>Verified user</span>
+          <span>Zweryfikowany użytkownik</span>
         </div>
 
         {/*<Separator />*/}

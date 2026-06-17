@@ -1,11 +1,11 @@
 export const Footer = () => {
   return (
-    <footer>
-      <p className="text-center text-sm text-gray-500 py-4">
-        Copyright &copy; 2026 Carvia. PWr students (Olivier Drozdowski, Stanisław
-        Synowiec, Mateusz Krówczyński) project <br/> for &#34;Zastosowania informatyki w
-        gospodarce&#34; subject.
+    <footer className="border-t bg-background">
+      <p className="container mx-auto px-4 py-6 text-center text-sm text-muted-foreground">
+        Copyright © 2026 Carvia. PWr students (Olivier Drozdowski, Stanisław
+        Synowiec, Mateusz Krówczyński) project for &quot;Zastosowania informatyki
+        w gospodarce&quot; subject.
       </p>
     </footer>
   );
-}
+};

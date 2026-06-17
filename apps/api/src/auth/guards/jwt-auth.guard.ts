@@ -3,30 +3,34 @@ import { JwtService } from "@nestjs/jwt/dist/jwt.service";
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate{
+    
     constructor(
         private readonly jwtService: JwtService,
     ){}
     canActivate(context: ExecutionContext): boolean{
         const request = context.switchToHttp().getRequest();
         const authHeader = request.headers.authorization;
+        const cookieToken = request.cookies?.access_token;
+        const bearerToken = authHeader?.startsWith('Bearer ') ? authHeader.split(' ')[1] : undefined;
+        const token = cookieToken ?? bearerToken;
 
-        if (!authHeader || !authHeader.startsWith('Bearer ')) {
-            throw new UnauthorizedException('Missing or invalid Authorization header');
+
+        if (!token) {
+            throw new UnauthorizedException('Missing access token');
         }
-        const token = authHeader.split(' ')[1];
         try{
-            const decoded = this.jwtService.verify(
-                token,
-                {
-                    secret: process.env.JWT_SECRET,
-                }
-            );
+            const secret = process.env.JWT_SECRET;
+            if (!secret) {
+                throw new UnauthorizedException('Server configuration error');
+            }
+            
+            const decoded = this.jwtService.verify(token, { secret });
             request.user = {
                 id: decoded.id,
                 email: decoded.email,
             };
             return true;
-        }catch(error){
+        }catch(error : any){
             throw new UnauthorizedException('Invalid or expired token');
             
         }

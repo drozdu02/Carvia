@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { env } from "@/env";
 
 const formSchema = z.object({
-  email: z.email(),
+  email: z.email("Podaj prawidłowy adres e-mail"),
 });
 
 export const useForgotPasswordForm = () => {

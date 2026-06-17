@@ -1,6 +1,18 @@
-import { IsEnum, IsNotEmpty, IsNumber, IsString } from 'class-validator';
+import {
+  IsArray,
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 import { Type } from 'class-transformer';
-import { BodyType, FuelType, Transmission } from '@carvia/shared';
+import {
+  BodyType,
+  CarEquipment,
+  FuelType,
+  Transmission,
+} from '@carvia/shared';
 
 export class CreateCarDetailsDto {
   @IsString()
@@ -52,4 +64,9 @@ export class CreateCarDetailsDto {
   @Type(() => Number)
   @IsNotEmpty()
   doors!: number;
+
+  @IsOptional()
+  @IsArray()
+  @IsEnum(CarEquipment, { each: true })
+  equipment?: CarEquipment[];
 }

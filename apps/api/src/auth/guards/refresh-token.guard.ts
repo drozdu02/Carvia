@@ -8,7 +8,7 @@ export class RefreshTokenGuard implements CanActivate{
     ){}
     canActivate(context: ExecutionContext): boolean{
         const request = context.switchToHttp().getRequest();
-        const { refreshToken } = request.body;
+        const refreshToken = request.cookies?.refresh_token;
 
         if (!refreshToken) {
             throw new UnauthorizedException('Missing refresh token');
@@ -25,6 +25,7 @@ export class RefreshTokenGuard implements CanActivate{
                 id: decoded.id,
                 email: decoded.email,
             };
+            request.refreshToken = refreshToken;
             return true;
         }catch(error){
             throw new UnauthorizedException('Invalid or expired refresh token');

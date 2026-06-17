@@ -47,6 +47,18 @@ export class EmailService {
 
 
     async sendEmail(sendEmailDto: SendEmailDto){
+        const emailHost = this.configService.get<string>('EMAIL_HOST');
+        const devMode =
+            this.parseBoolean(this.configService.get<string>('EMAIL_DEV_MODE')) ||
+            !emailHost;
+
+        if (devMode) {
+            console.log(
+                `[dev email] to: ${sendEmailDto.recipients.join(', ')} | subject: ${sendEmailDto.subject}\n${sendEmailDto.html}`,
+            );
+            return { messageId: 'dev-mode' };
+        }
+
         const transport = this.emailTransport();
 
         const options = {

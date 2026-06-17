@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Heart, Share2, ZoomIn } from "lucide-react";
 import { Button } from "@carvia/ui/button";
-import { ListingImage } from "@/app/[slug]/page";
+import { ListingImage } from "@/lib/listing";
 import CarPlaceholderLight from "@/assets/car-placeholder-light.png";
 
 interface CarGalleryProps {
@@ -30,7 +30,7 @@ export const CarGallery = ({ images }: CarGalleryProps) => {
       <div className="relative aspect-16/10 overflow-hidden rounded-lg bg-muted">
         <Image
           src={urlImages[currentImage] ?? CarPlaceholderLight}
-          alt={images[currentImage]?.filename || "Car image"}
+          alt={images[currentImage]?.filename || "Zdjęcie samochodu"}
           fill
           className="object-cover"
           priority
@@ -110,7 +110,7 @@ export const CarGallery = ({ images }: CarGalleryProps) => {
             >
               <Image
                 src={img ?? CarPlaceholderLight}
-                alt={`Thumbnail ${index + 1}`}
+                alt={`Miniatura ${index + 1}`}
                 fill
                 className="object-cover"
               />

@@ -27,84 +27,104 @@ export class ListingService {
     }
 
     async findAll(filters: FilterListingDto): Promise<Listing[]> {
-        const SORTABLE_FIELDS = ['createdAt', 'price'] as const;
-        const sortBy = SORTABLE_FIELDS.includes(filters.sortBy as any)
-        ? filters.sortBy
-        : 'createdAt';
+        const SORT_FIELD_MAP = {
+            createdAt: 'listing.createdAt',
+            price: 'listing.price',
+            mileage: 'carDetails.mileage',
+            year: 'carDetails.year',
+        } as const;
+
+        const sortBy =
+            filters.sortBy && filters.sortBy in SORT_FIELD_MAP
+                ? SORT_FIELD_MAP[filters.sortBy as keyof typeof SORT_FIELD_MAP]
+                : SORT_FIELD_MAP.createdAt;
 
         const query = this.listingRepository
-        .createQueryBuilder('listing')
-        .leftJoinAndSelect('listing.carDetails', 'carDetails')
-        .leftJoinAndSelect('listing.author', 'author')
-        .leftJoinAndSelect('listing.images', 'images');
+            .createQueryBuilder('listing')
+            .leftJoinAndSelect('listing.carDetails', 'carDetails')
+            .leftJoinAndSelect('carDetails.car', 'car')
+            .leftJoinAndSelect('listing.author', 'author')
+            .leftJoinAndSelect('listing.images', 'images');
 
-        if (filters.category){
-            query.andWhere('listing.category = :category', {
-                category: filters.category,
+        if (filters.search) {
+            query.andWhere('listing.title ILIKE :search', {
+                search: `%${filters.search}%`,
             });
         }
-        if (filters.minPrice){
+        if (filters.minPrice !== undefined) {
             query.andWhere('listing.price >= :minPrice', {
                 minPrice: filters.minPrice,
             });
         }
-
-        if (filters.maxPrice){
+        if (filters.maxPrice !== undefined) {
             query.andWhere('listing.price <= :maxPrice', {
                 maxPrice: filters.maxPrice,
             });
         }
-        if (filters.brand){
-            query.andWhere('listing.brand = :brand', {
+        if (filters.brand) {
+            query.andWhere('LOWER(car.brand) = LOWER(:brand)', {
                 brand: filters.brand,
             });
         }
-        if (filters.model){
-            query.andWhere('listing.model = :model', {
+        if (filters.model) {
+            query.andWhere('LOWER(car.model) = LOWER(:model)', {
                 model: filters.model,
             });
         }
-        if (filters.fuelType){
-            query.andWhere('listing.fuelType = :fuelType', {
-                fuelType: filters.fuelType,
+        if (filters.fuelType?.length) {
+            query.andWhere('carDetails.fuelType IN (:...fuelTypes)', {
+                fuelTypes: filters.fuelType,
             });
         }
-        if (filters.transmission){
-            query.andWhere('listing.transmission = :transmission', {
+        if (filters.bodyType?.length) {
+            query.andWhere('carDetails.bodyType IN (:...bodyTypes)', {
+                bodyTypes: filters.bodyType,
+            });
+        }
+        if (filters.transmission) {
+            query.andWhere('carDetails.transmission = :transmission', {
                 transmission: filters.transmission,
             });
         }
-
-        if (filters.maxMileage){
-            query.andWhere('listing.mileage <= :maxMileage', {
+        if (filters.maxMileage !== undefined) {
+            query.andWhere('carDetails.mileage <= :maxMileage', {
                 maxMileage: filters.maxMileage,
             });
         }
-
-        if (filters.minYear){
-            query.andWhere('listing.year >= :minYear', {
+        if (filters.minYear !== undefined) {
+            query.andWhere('carDetails.year >= :minYear', {
                 minYear: filters.minYear,
             });
         }
-
-        if (filters.maxYear){
-            query.andWhere('listing.year <= :maxYear', {
+        if (filters.maxYear !== undefined) {
+            query.andWhere('carDetails.year <= :maxYear', {
                 maxYear: filters.maxYear,
             });
         }
 
         return await query
-            .orderBy(`listing.${sortBy}`, filters.sortOrder ?? 'DESC')
+            .orderBy(sortBy, filters.sortOrder ?? 'DESC')
             .skip(((filters.page ?? 1) - 1) * (filters.limit ?? 20))
             .take(filters.limit ?? 20)
             .getMany();
+    }
 
+    async findByAuthorId(authorId: number): Promise<Listing[]> {
+        return this.listingRepository
+            .createQueryBuilder('listing')
+            .leftJoinAndSelect('listing.carDetails', 'carDetails')
+            .leftJoinAndSelect('carDetails.car', 'car')
+            .leftJoinAndSelect('listing.author', 'author')
+            .leftJoinAndSelect('listing.images', 'images')
+            .where('author.id = :authorId', { authorId })
+            .orderBy('listing.createdAt', 'DESC')
+            .getMany();
     }
 
     async findOne(id: number): Promise<Listing> {
         const listing = await this.listingRepository.findOne({
             where: {id},
-            relations: ['author', 'carDetails', 'images'],
+            relations: ['author', 'carDetails', 'carDetails.car', 'images'],
         });
         if (!listing) {
             throw new NotFoundException('Listing not found');
@@ -122,9 +142,17 @@ export class ListingService {
         authorId: number,
         files: Express.Multer.File[] = [],
     ): Promise<Listing> {
+        const { carDetails, ...listingData } = createListingDto;
+        const { brand, model, ...carDetailsData } = carDetails;
+
         const newListing = this.listingRepository.create({
-            ...createListingDto,
+            ...listingData,
             author: { id: authorId },
+            carDetails: {
+                ...carDetailsData,
+                equipment: carDetailsData.equipment ?? [],
+                car: { brand, model },
+            },
             images: this.mapFilesToListingImages(files),
         });
         return this.listingRepository.save(newListing);

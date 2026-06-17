@@ -12,7 +12,7 @@ import {
 import { CloudUploadIcon, Trash2Icon } from "lucide-react";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ControllerRenderProps, FieldValues } from "react-hook-form";
 
 interface DropzoneFieldProps<T extends FieldValues> {
@@ -50,27 +50,52 @@ export const DropzoneField = <T extends FieldValues>({
     },
   });
 
-  const previewMap = useRef(new Map<string, string>());
+  const [previewUrls, setPreviewUrls] = useState<Record<string, string>>({});
+  const previewUrlsRef = useRef<Record<string, string>>({});
 
   useEffect(() => {
-    dropzone.fileStatuses.forEach((file) => {
-      if (file.status === "success" && !previewMap.current.has(file.id)) {
-        const url = URL.createObjectURL(file.result);
-        previewMap.current.set(file.id, url);
-      }
-    });
+    setPreviewUrls((current) => {
+      const next = { ...current };
+      let changed = false;
+      const activeIds = new Set(dropzone.fileStatuses.map((file) => file.id));
 
-    return () => {
-      previewMap.current.forEach((url) => URL.revokeObjectURL(url));
-    };
+      for (const file of dropzone.fileStatuses) {
+        if (file.status === "success" && !next[file.id]) {
+          next[file.id] = URL.createObjectURL(file.result);
+          changed = true;
+        }
+      }
+
+      for (const [id, url] of Object.entries(next)) {
+        if (!activeIds.has(id)) {
+          URL.revokeObjectURL(url);
+          delete next[id];
+          changed = true;
+        }
+      }
+
+      if (changed) {
+        previewUrlsRef.current = next;
+      }
+
+      return changed ? next : current;
+    });
   }, [dropzone.fileStatuses]);
+
+  useEffect(() => {
+    return () => {
+      Object.values(previewUrlsRef.current).forEach((url) =>
+        URL.revokeObjectURL(url),
+      );
+    };
+  }, []);
 
   return (
     <Dropzone {...dropzone}>
       <div>
         <div className="flex justify-between">
           <DropzoneDescription>
-            Please select up to 10 images
+            Możesz dodać maksymalnie 10 zdjęć
           </DropzoneDescription>
           <DropzoneMessage />
         </div>
@@ -79,9 +104,9 @@ export const DropzoneField = <T extends FieldValues>({
           <DropzoneTrigger className="flex flex-col items-center gap-4 bg-transparent p-10 text-center text-sm">
             <CloudUploadIcon className="size-8" />
             <div>
-              <p className="font-semibold">Upload listing images</p>
+              <p className="font-semibold">Dodaj zdjęcia ogłoszenia</p>
               <p className="text-sm text-muted-foreground">
-                Click here or drag and drop to upload
+                Kliknij tutaj lub przeciągnij pliki
               </p>
             </div>
           </DropzoneTrigger>
@@ -99,16 +124,19 @@ export const DropzoneField = <T extends FieldValues>({
               <div className="aspect-video animate-pulse bg-black/20" />
             )}
 
-            {file.status === "success" && (
-              <Image
-                src={previewMap.current.get(file.id)!}
-                alt={file.fileName}
-                width={300}
-                height={200}
-                className="aspect-video object-cover"
-                unoptimized
-              />
-            )}
+            {file.status === "success" &&
+              (previewUrls[file.id] ? (
+                <Image
+                  src={previewUrls[file.id]}
+                  alt={file.fileName}
+                  width={300}
+                  height={200}
+                  className="aspect-video object-cover"
+                  unoptimized
+                />
+              ) : (
+                <div className="aspect-video animate-pulse bg-black/20" />
+              ))}
 
             <div className="flex items-center justify-between p-2 pl-4">
               <div className="min-w-0">

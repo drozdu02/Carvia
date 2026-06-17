@@ -28,14 +28,14 @@ import { Spinner } from "@carvia/ui/spinner";
 import { ComponentProps } from "react";
 
 export const SignupForm = ({ ...props }: ComponentProps<typeof Card>) => {
-  const { handleSubmit, control, isSubmitting } = useRegisterForm();
+  const { handleSubmit, control, isSubmitting, rootError } = useRegisterForm();
 
   return (
     <Card {...props}>
       <CardHeader>
-        <CardTitle>Create an account</CardTitle>
+        <CardTitle>Załóż konto</CardTitle>
         <CardDescription>
-          Enter your information below to create your account
+          Wypełnij poniższe dane, aby utworzyć konto w Carvia.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -47,14 +47,14 @@ export const SignupForm = ({ ...props }: ComponentProps<typeof Card>) => {
               render={({ field, fieldState }) => (
                 <Field>
                   <FieldLabel htmlFor="name">
-                    Full Name
+                    Imię i nazwisko
                     <Required />
                   </FieldLabel>
                   <Input
                     {...field}
                     id="name"
                     aria-invalid={fieldState.invalid}
-                    placeholder="John Doe"
+                    placeholder="Jan Kowalski"
                     autoComplete="name"
                     required
                     disabled={isSubmitting}
@@ -71,7 +71,7 @@ export const SignupForm = ({ ...props }: ComponentProps<typeof Card>) => {
               render={({ field, fieldState }) => (
                 <Field>
                   <FieldLabel htmlFor="email">
-                    Address email
+                    Adres e-mail
                     <Required />
                   </FieldLabel>
                   <Input
@@ -79,7 +79,7 @@ export const SignupForm = ({ ...props }: ComponentProps<typeof Card>) => {
                     id="email"
                     type="email"
                     aria-invalid={fieldState.invalid}
-                    placeholder="john.doe@example.com"
+                    placeholder="jan.kowalski@example.com"
                     autoComplete="email"
                     required
                     disabled={isSubmitting}
@@ -96,7 +96,7 @@ export const SignupForm = ({ ...props }: ComponentProps<typeof Card>) => {
               render={({ field, fieldState }) => (
                 <Field>
                   <FieldLabel htmlFor="password">
-                    Password
+                    Hasło
                     <Required />
                   </FieldLabel>
                   <PasswordInput
@@ -109,7 +109,7 @@ export const SignupForm = ({ ...props }: ComponentProps<typeof Card>) => {
                     disabled={isSubmitting}
                   />
                   <FieldDescription>
-                    Must be at least 8 characters long.
+                    Hasło musi mieć co najmniej 8 znaków.
                   </FieldDescription>
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -123,7 +123,7 @@ export const SignupForm = ({ ...props }: ComponentProps<typeof Card>) => {
               render={({ field, fieldState }) => (
                 <Field>
                   <FieldLabel htmlFor="repeat-password">
-                    Confirm Password
+                    Potwierdź hasło
                     <Required />
                   </FieldLabel>
                   <PasswordInput
@@ -136,7 +136,7 @@ export const SignupForm = ({ ...props }: ComponentProps<typeof Card>) => {
                     disabled={isSubmitting}
                   />
                   <FieldDescription>
-                    Please confirm your password.
+                    Wprowadź hasło ponownie.
                   </FieldDescription>
 
                   {fieldState.invalid && (
@@ -152,7 +152,7 @@ export const SignupForm = ({ ...props }: ComponentProps<typeof Card>) => {
                 <div>
                   <FieldSet data-invalid={fieldState.invalid}>
                     <FieldLegend variant="label">
-                      Terms and Conditions
+                      Regulamin
                     </FieldLegend>
                     <FieldGroup data-slot="terms">
                       <Field
@@ -164,7 +164,9 @@ export const SignupForm = ({ ...props }: ComponentProps<typeof Card>) => {
                           id="terms"
                           name={field.name}
                           checked={field.value}
-                          onCheckedChange={field.onChange}
+                          onCheckedChange={(checked) =>
+                            field.onChange(checked === true)
+                          }
                           required
                           disabled={isSubmitting}
                         />
@@ -173,12 +175,12 @@ export const SignupForm = ({ ...props }: ComponentProps<typeof Card>) => {
                           htmlFor="terms"
                           className="font-normal"
                         >
-                          Accept
+                          Akceptuję{" "}
                           <Link
                             href="#"
                             className="font-bold underline underline-offset-2"
                           >
-                            Terms and Conditions
+                            regulamin
                           </Link>
                         </FieldLabel>
                       </Field>
@@ -192,12 +194,16 @@ export const SignupForm = ({ ...props }: ComponentProps<typeof Card>) => {
             />
             <FieldGroup>
               <Field>
+                {rootError && (
+                  <FieldError errors={[{ message: rootError }]} />
+                )}
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting && <Spinner />}
-                  Create Account
+                  Utwórz konto
                 </Button>
                 <FieldDescription className="px-6 text-center">
-                  Already have an account? <a href="/login">Sign in</a>
+                  Masz już konto?{" "}
+                  <Link href="/login">Zaloguj się</Link>
                 </FieldDescription>
               </Field>
             </FieldGroup>

@@ -8,11 +8,28 @@ import { Field, FieldError, FieldLabel } from "@carvia/ui/field";
 import { Required } from "@/components/required";
 import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxList } from "@carvia/ui/combobox";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@carvia/ui/input-group";
-import { BodyType, BRANDS } from "@carvia/shared";
+import { BodyType, BRANDS, FuelType, Transmission } from "@carvia/shared";
+import {
+  BODY_TYPE_LABELS,
+  FUEL_TYPE_LABELS,
+  TRANSMISSION_LABELS,
+} from "@/lib/car-labels";
+import { CarPredictionSection } from "@/components/create-offer-form/car-prediction-section";
+import { EquipmentSelector } from "@/components/create-offer-form/equipment-selector";
 
-const bodyTypeOptions = Object.values(BodyType).map((v) => ({
-  value: v,
-  label: v.charAt(0).toUpperCase() + v.slice(1),
+const bodyTypeOptions = Object.values(BodyType).map((value) => ({
+  value,
+  label: BODY_TYPE_LABELS[value],
+}));
+
+const fuelTypeOptions = Object.values(FuelType).map((value) => ({
+  value,
+  label: FUEL_TYPE_LABELS[value],
+}));
+
+const transmissionOptions = Object.values(Transmission).map((value) => ({
+  value,
+  label: TRANSMISSION_LABELS[value],
 }));
 
 const currentYear = new Date().getFullYear();
@@ -20,6 +37,7 @@ const years = Array.from(
   { length: currentYear - 1900 + 1 },
   (_, i) => 1900 + i,
 );
+const yearItems = years.map(String).sort((a, b) => Number(b) - Number(a));
 
 export const StepOne = () => {
   const {
@@ -37,6 +55,8 @@ export const StepOne = () => {
         <CardDescription>Wprowadź podstawowe dane pojazdu</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
+        <CarPredictionSection />
+
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Controller
@@ -45,19 +65,19 @@ export const StepOne = () => {
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="brand">
-                    Brand
+                    Marka
                     <Required />
                   </FieldLabel>
                   <Combobox
                     items={BRANDS.sort()}
-                    value={field.value}
-                    onValueChange={field.onChange}
+                    value={field.value ?? ""}
+                    onValueChange={(value) => field.onChange(value ?? "")}
                     required
                     disabled={isSubmitting}
                   >
                     <ComboboxInput
                       disabled={isSubmitting}
-                      placeholder="Select..."
+                      placeholder="Wybierz markę..."
                     />
                     <ComboboxContent>
                       <ComboboxList>
@@ -92,6 +112,7 @@ export const StepOne = () => {
                     disabled={isSubmitting}
                     id="model"
                     type="text"
+                    placeholder="np. A4 Avant"
                     aria-invalid={fieldState.invalid}
                     autoComplete="off"
                   />
@@ -123,13 +144,19 @@ export const StepOne = () => {
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="year">
-                    Production year
+                    Rok produkcji
                     <Required />
                   </FieldLabel>
                   <Combobox
-                    items={years.sort()}
-                    value={field.value}
-                    onValueChange={field.onChange}
+                    items={yearItems}
+                    value={
+                      field.value != null ? String(field.value) : ""
+                    }
+                    onValueChange={(value) =>
+                      field.onChange(
+                        value === "" ? undefined : Number(value),
+                      )
+                    }
                     required
                     disabled={isSubmitting}
                   >
@@ -161,19 +188,23 @@ export const StepOne = () => {
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="mileage">
-                    Mileage
+                    Przebieg
                     <Required />
                   </FieldLabel>
                   <InputGroup>
                     <InputGroupInput
-                      {...field}
+                      id="mileage"
+                      type="number"
+                      value={field.value ?? ""}
                       onChange={(event) =>
-                        field.onChange(Number(event.target.value))
+                        field.onChange(
+                          event.target.value === ""
+                            ? undefined
+                            : Number(event.target.value),
+                        )
                       }
                       required
                       disabled={isSubmitting}
-                      id="mileage"
-                      type="number"
                       aria-invalid={fieldState.invalid}
                       autoComplete="off"
                     />
@@ -204,7 +235,7 @@ export const StepOne = () => {
                     disabled={isSubmitting}
                     id="vin"
                     type="text"
-                    placeholder="e.g. 1HGCM82633XXXXXXX"
+                    placeholder="np. 1HGCM82633A004352"
                     aria-invalid={fieldState.invalid}
                     autoComplete="off"
                     maxLength={17}
@@ -229,22 +260,24 @@ export const StepOne = () => {
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="body-type">
-                    Body type
+                    Typ nadwozia
                     <Required />
                   </FieldLabel>
-                  <Select
-                    name={field.name}
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    required
-                    disabled={isSubmitting}
-                  >
-                    <SelectTrigger
-                      id="body-type"
+                <Select
+                  name={field.name}
+                  value={field.value ?? ""}
+                  onValueChange={(value) =>
+                    field.onChange(value === "" ? undefined : value)
+                  }
+                  required
+                  disabled={isSubmitting}
+                >
+                  <SelectTrigger
+                    id="body-type"
                       aria-invalid={fieldState.invalid}
                       className="min-w-30"
                     >
-                      <SelectValue placeholder="Select" />
+                      <SelectValue placeholder="Wybierz" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectSeparator />
@@ -269,18 +302,22 @@ export const StepOne = () => {
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="doors">
-                    Doors
+                    Liczba drzwi
                     <Required />
                   </FieldLabel>
                   <Input
-                    {...field}
+                    id="doors"
+                    type="number"
+                    value={field.value ?? ""}
                     onChange={(event) =>
-                      field.onChange(Number(event.target.value))
+                      field.onChange(
+                        event.target.value === ""
+                          ? undefined
+                          : Number(event.target.value),
+                      )
                     }
                     required
                     disabled={isSubmitting}
-                    id="doors"
-                    type="number"
                     aria-invalid={fieldState.invalid}
                     placeholder="4"
                     autoComplete="off"
@@ -295,21 +332,155 @@ export const StepOne = () => {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          {/*<div className="space-y-2">*/}
-          {/*  <Label htmlFor="seats">Liczba miejsc</Label>*/}
-          {/*  <Select>*/}
-          {/*    <SelectTrigger id="seats">*/}
-          {/*      <SelectValue placeholder="Wybierz" />*/}
-          {/*    </SelectTrigger>*/}
-          {/*    <SelectContent>*/}
-          {/*      {[2, 4, 5, 6, 7, 8, 9].map((num) => (*/}
-          {/*        <SelectItem key={num} value={num.toString()}>*/}
-          {/*          {num}*/}
-          {/*        </SelectItem>*/}
-          {/*      ))}*/}
-          {/*    </SelectContent>*/}
-          {/*  </Select>*/}
-          {/*</div>*/}
+          <Controller
+            name="carDetails.fuelType"
+            control={control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="fuel-type">
+                  Rodzaj paliwa
+                  <Required />
+                </FieldLabel>
+                <Select
+                  name={field.name}
+                  value={field.value ?? ""}
+                  onValueChange={(value) =>
+                    field.onChange(value === "" ? undefined : value)
+                  }
+                  required
+                  disabled={isSubmitting}
+                >
+                  <SelectTrigger
+                    id="fuel-type"
+                    aria-invalid={fieldState.invalid}
+                  >
+                    <SelectValue placeholder="Wybierz" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {fuelTypeOptions.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
+          />
+          <Controller
+            name="carDetails.transmission"
+            control={control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="transmission">
+                  Skrzynia biegów
+                  <Required />
+                </FieldLabel>
+                <Select
+                  name={field.name}
+                  value={field.value ?? ""}
+                  onValueChange={(value) =>
+                    field.onChange(value === "" ? undefined : value)
+                  }
+                  required
+                  disabled={isSubmitting}
+                >
+                  <SelectTrigger
+                    id="transmission"
+                    aria-invalid={fieldState.invalid}
+                  >
+                    <SelectValue placeholder="Wybierz" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {transmissionOptions.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
+          />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Controller
+            name="carDetails.engineSize"
+            control={control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="engine-size">
+                  Pojemność silnika
+                  <Required />
+                </FieldLabel>
+                <InputGroup>
+                  <InputGroupInput
+                    id="engine-size"
+                    type="number"
+                    value={field.value ?? ""}
+                    onChange={(e) =>
+                      field.onChange(
+                        e.target.value === ""
+                          ? undefined
+                          : Number(e.target.value),
+                      )
+                    }
+                    aria-invalid={fieldState.invalid}
+                    disabled={isSubmitting}
+                    required
+                  />
+                  <InputGroupAddon align="inline-end">
+                    <InputGroupText>cm³</InputGroupText>
+                  </InputGroupAddon>
+                </InputGroup>
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
+          />
+          <Controller
+            name="carDetails.power"
+            control={control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="power">
+                  Moc
+                  <Required />
+                </FieldLabel>
+                <InputGroup>
+                  <InputGroupInput
+                    id="power"
+                    type="number"
+                    value={field.value ?? ""}
+                    onChange={(e) =>
+                      field.onChange(
+                        e.target.value === ""
+                          ? undefined
+                          : Number(e.target.value),
+                      )
+                    }
+                    aria-invalid={fieldState.invalid}
+                    disabled={isSubmitting}
+                    required
+                  />
+                  <InputGroupAddon align="inline-end">
+                    <InputGroupText>KM</InputGroupText>
+                  </InputGroupAddon>
+                </InputGroup>
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
+          />
           <div className="space-y-2">
             <Controller
               name="carDetails.color"
@@ -317,7 +488,7 @@ export const StepOne = () => {
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="color">
-                    Color
+                    Kolor
                     <Required />
                   </FieldLabel>
                   <Input
@@ -326,6 +497,7 @@ export const StepOne = () => {
                     disabled={isSubmitting}
                     id="color"
                     type="text"
+                    placeholder="np. czarny metalik"
                     aria-invalid={fieldState.invalid}
                     autoComplete="off"
                   />
@@ -337,6 +509,10 @@ export const StepOne = () => {
             />
           </div>
         </div>
+
+        <Separator />
+
+        <EquipmentSelector />
       </CardContent>
     </Card>
   );

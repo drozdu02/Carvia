@@ -31,10 +31,9 @@ export const ForgotPasswordForm = ({
   return (
     <Card {...props}>
       <CardHeader>
-        <CardTitle>Reset your password</CardTitle>
+        <CardTitle>Resetuj hasło</CardTitle>
         <CardDescription>
-          Enter your email address below and we will send you instructions on
-          how to reset your password.
+          Podaj swój adres e-mail, a wyślemy instrukcje resetowania hasła.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -46,7 +45,7 @@ export const ForgotPasswordForm = ({
               render={({ field, fieldState }) => (
                 <Field>
                   <FieldLabel htmlFor="email">
-                    Address email
+                    Adres e-mail
                     <Required />
                   </FieldLabel>
                   <Input
@@ -54,7 +53,7 @@ export const ForgotPasswordForm = ({
                     id="email"
                     type="email"
                     aria-invalid={fieldState.invalid}
-                    placeholder="john.doe@example.com"
+                    placeholder="jan.kowalski@example.com"
                     autoComplete="email"
                     required
                     disabled={isSubmitting}
@@ -69,10 +68,10 @@ export const ForgotPasswordForm = ({
               <Field>
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting && <Spinner />}
-                  Reset password
+                  Wyślij link resetujący
                 </Button>
                 <FieldDescription className="px-6 text-center">
-                  <Link href="/login">Back to login</Link>
+                  <Link href="/login">Wróć do logowania</Link>
                 </FieldDescription>
               </Field>
             </FieldGroup>

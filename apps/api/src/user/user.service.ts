@@ -99,7 +99,13 @@ export class UserService {
             throw new NotFoundException('User not found');
         }
 
-        const updatedUser = this.userRepository.merge(existingUser, updateUserDto);
+        const { password, ...rest } = updateUserDto;
+        const updatedUser = this.userRepository.merge(existingUser, rest);
+
+        if (password) {
+            updatedUser.password = await bcrypt.hash(password, 10);
+        }
+
         try {
             return await this.userRepository.save(updatedUser);
         } catch (error) {

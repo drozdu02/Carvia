@@ -1,64 +1,91 @@
-import { CheckCircle2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@carvia/ui/card";
-import { Badge } from "@carvia/ui/badge";
 import { Separator } from "@carvia/ui/separator";
-
-const technicalInfo = [
-  { label: "Silnik", value: "3.0 CDI V6" },
-  { label: "Moc", value: "231 KM (170 kW)" },
-  { label: "Moment obrotowy", value: "540 Nm" },
-  { label: "Skrzynia biegów", value: "Automatyczna 7-biegowa" },
-  { label: "Napęd", value: "4MATIC (4x4)" },
-  { label: "Pojemność", value: "2 987 cm³" },
-  { label: "Norma emisji", value: "Euro 5" },
-];
+import {
+  formatBodyType,
+  formatFuelType,
+  formatTransmission,
+} from "@/lib/car-labels";
 
 interface CarDetailsProps {
   brand: string;
+  model: string;
   year: number;
+  color: string;
   doors: number;
+  mileage: number;
+  fuelType: string;
+  transmission: string;
+  bodyType: string;
+  engineSize: number;
+  power: number;
+  vin: string;
 }
 
-export const CarDetails = ({ brand, year, doors }: CarDetailsProps) => {
-  const basicInfo = [
-    { label: "Brand", value: brand },
-    { label: "Model pojazdu", value: "ML" },
-    { label: "Generacja", value: "W164 (2005-2011)" },
+type DetailRow = {
+  label: string;
+  value: string | number;
+};
+
+const DetailList = ({ items }: { items: DetailRow[] }) => (
+  <div className="space-y-2">
+    {items.map((item) => (
+      <div
+        key={item.label}
+        className="flex items-center justify-between gap-4 py-1"
+      >
+        <span className="text-muted-foreground">{item.label}</span>
+        <span className="text-right font-medium">{item.value}</span>
+      </div>
+    ))}
+  </div>
+);
+
+export const CarDetails = ({
+  brand,
+  model,
+  year,
+  color,
+  doors,
+  mileage,
+  fuelType,
+  transmission,
+  bodyType,
+  engineSize,
+  power,
+  vin,
+}: CarDetailsProps) => {
+  const basicInfo: DetailRow[] = [
+    { label: "Marka", value: brand },
+    { label: "Model pojazdu", value: model },
     { label: "Rok produkcji", value: year },
-    { label: "Kolor", value: "Czarny" },
+    { label: "Kolor", value: color },
     { label: "Liczba drzwi", value: doors },
-    { label: "Liczba miejsc", value: "5" },
   ];
+
+  const technicalInfo: DetailRow[] = [
+    { label: "Przebieg", value: `${mileage.toLocaleString("pl-PL")} km` },
+    { label: "Rodzaj paliwa", value: formatFuelType(fuelType) },
+    { label: "Skrzynia biegów", value: formatTransmission(transmission) },
+    { label: "Typ nadwozia", value: formatBodyType(bodyType) },
+    {
+      label: "Pojemność silnika",
+      value: `${engineSize.toLocaleString("pl-PL")} cm³`,
+    },
+    { label: "Moc", value: `${power} KM` },
+    { label: "VIN", value: vin },
+  ];
+
   return (
     <Card>
       <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-lg">Details</CardTitle>
-          <Badge
-            variant="secondary"
-            className="gap-1 bg-green-100 text-green-700"
-          >
-            <CheckCircle2 className="h-3 w-3" />
-            Zweryfikowane dane
-          </Badge>
-        </div>
+        <CardTitle className="text-lg">Szczegóły</CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
         <div>
           <h4 className="mb-3 text-sm font-medium text-muted-foreground">
-            Primary information
+            Podstawowe informacje
           </h4>
-          <div className="space-y-2">
-            {basicInfo.map((item) => (
-              <div
-                key={item.label}
-                className="flex items-center justify-between py-1"
-              >
-                <span className="text-muted-foreground">{item.label}</span>
-                <span className="font-medium">{item.value}</span>
-              </div>
-            ))}
-          </div>
+          <DetailList items={basicInfo} />
         </div>
 
         <Separator />
@@ -67,17 +94,7 @@ export const CarDetails = ({ brand, year, doors }: CarDetailsProps) => {
           <h4 className="mb-3 text-sm font-medium text-muted-foreground">
             Specyfikacja techniczna
           </h4>
-          <div className="space-y-2">
-            {technicalInfo.map((item) => (
-              <div
-                key={item.label}
-                className="flex items-center justify-between py-1"
-              >
-                <span className="text-muted-foreground">{item.label}</span>
-                <span className="font-medium">{item.value}</span>
-              </div>
-            ))}
-          </div>
+          <DetailList items={technicalInfo} />
         </div>
       </CardContent>
     </Card>

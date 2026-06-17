@@ -37,7 +37,7 @@ interface TiptapEditorProps {
 export const TextEditor = ({
   content = "",
   onChange,
-  placeholder = "Start writing...",
+  placeholder = "Zacznij pisać...",
   className,
   editorClassName,
   "aria-invalid": ariaInvalid,
@@ -88,7 +88,7 @@ export const TextEditor = ({
           size="sm"
           pressed={editor.isActive("bold")}
           onPressedChange={() => editor.chain().focus().toggleBold().run()}
-          aria-label="Toggle bold"
+          aria-label="Pogrubienie"
         >
           <Bold className="size-4" />
         </Toggle>
@@ -96,7 +96,7 @@ export const TextEditor = ({
           size="sm"
           pressed={editor.isActive("italic")}
           onPressedChange={() => editor.chain().focus().toggleItalic().run()}
-          aria-label="Toggle italic"
+          aria-label="Kursywa"
         >
           <Italic className="size-4" />
         </Toggle>
@@ -104,7 +104,7 @@ export const TextEditor = ({
           size="sm"
           pressed={editor.isActive("underline")}
           onPressedChange={() => editor.chain().focus().toggleUnderline().run()}
-          aria-label="Toggle underline"
+          aria-label="Podkreślenie"
         >
           <UnderlineIcon className="size-4" />
         </Toggle>
@@ -112,7 +112,7 @@ export const TextEditor = ({
           size="sm"
           pressed={editor.isActive("strike")}
           onPressedChange={() => editor.chain().focus().toggleStrike().run()}
-          aria-label="Toggle strikethrough"
+          aria-label="Przekreślenie"
         >
           <Strikethrough className="size-4" />
         </Toggle>
@@ -120,7 +120,7 @@ export const TextEditor = ({
           size="sm"
           pressed={editor.isActive("code")}
           onPressedChange={() => editor.chain().focus().toggleCode().run()}
-          aria-label="Toggle code"
+          aria-label="Kod"
         >
           <Code className="size-4" />
         </Toggle>
@@ -134,7 +134,7 @@ export const TextEditor = ({
           onPressedChange={() =>
             editor.chain().focus().toggleHeading({ level: 1 }).run()
           }
-          aria-label="Toggle heading 1"
+          aria-label="Nagłówek 1"
         >
           <Heading1 className="size-4" />
         </Toggle>
@@ -144,7 +144,7 @@ export const TextEditor = ({
           onPressedChange={() =>
             editor.chain().focus().toggleHeading({ level: 2 }).run()
           }
-          aria-label="Toggle heading 2"
+          aria-label="Nagłówek 2"
         >
           <Heading2 className="size-4" />
         </Toggle>
@@ -154,7 +154,7 @@ export const TextEditor = ({
           onPressedChange={() =>
             editor.chain().focus().toggleHeading({ level: 3 }).run()
           }
-          aria-label="Toggle heading 3"
+          aria-label="Nagłówek 3"
         >
           <Heading3 className="size-4" />
         </Toggle>
@@ -168,7 +168,7 @@ export const TextEditor = ({
           onPressedChange={() =>
             editor.chain().focus().toggleBulletList().run()
           }
-          aria-label="Toggle bullet list"
+          aria-label="Lista punktowana"
         >
           <List className="size-4" />
         </Toggle>
@@ -178,7 +178,7 @@ export const TextEditor = ({
           onPressedChange={() =>
             editor.chain().focus().toggleOrderedList().run()
           }
-          aria-label="Toggle ordered list"
+          aria-label="Lista numerowana"
         >
           <ListOrdered className="size-4" />
         </Toggle>
@@ -188,7 +188,7 @@ export const TextEditor = ({
           onPressedChange={() =>
             editor.chain().focus().toggleBlockquote().run()
           }
-          aria-label="Toggle blockquote"
+          aria-label="Cytat"
         >
           <Quote className="size-4" />
         </Toggle>
@@ -198,7 +198,7 @@ export const TextEditor = ({
           onPressedChange={() =>
             editor.chain().focus().setHorizontalRule().run()
           }
-          aria-label="Insert horizontal rule"
+          aria-label="Linia pozioma"
         >
           <Minus className="size-4" />
         </Toggle>
@@ -211,7 +211,7 @@ export const TextEditor = ({
           pressed={false}
           onPressedChange={() => editor.chain().focus().undo().run()}
           disabled={!editor.can().undo()}
-          aria-label="Undo"
+          aria-label="Cofnij"
         >
           <Undo className="size-4" />
         </Toggle>
@@ -220,7 +220,7 @@ export const TextEditor = ({
           pressed={false}
           onPressedChange={() => editor.chain().focus().redo().run()}
           disabled={!editor.can().redo()}
-          aria-label="Redo"
+          aria-label="Ponów"
         >
           <Redo className="size-4" />
         </Toggle>

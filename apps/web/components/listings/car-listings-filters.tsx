@@ -1,15 +1,27 @@
 "use client";
 
-import {useState} from "react";
-import {ChevronDown, Search, X} from "lucide-react";
-import {Button} from "@carvia/ui/button";
-import {Input} from "@carvia/ui/input";
-import {Label} from "@carvia/ui/label";
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue,} from "@carvia/ui/select";
-import {Collapsible, CollapsibleContent, CollapsibleTrigger,} from "@carvia/ui/collapsible";
-import {Checkbox} from "@carvia/ui/checkbox";
-import {Separator} from "@carvia/ui/separator";
-import {Badge} from "@carvia/ui/badge";
+import { ReactNode, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Button } from "@carvia/ui/button";
+import { Input } from "@carvia/ui/input";
+import { Label } from "@carvia/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@carvia/ui/select";
+import { cn } from "@/lib/utils";
+import {
+  BODY_TYPE_LABELS,
+  BODY_TYPE_MAP,
+  buildListingSearchParams,
+  FUEL_TYPE_LABELS,
+  FUEL_TYPE_MAP,
+  parseListingFilters,
+  searchParamsToRecord,
+} from "@/lib/listing-filters";
 
 const carMakes = [
   "Audi",
@@ -29,268 +41,320 @@ const carMakes = [
   "Volvo",
 ];
 
-const bodyTypes = [
-  { id: "sedan", label: "Sedan" },
-  { id: "suv", label: "SUV" },
-  { id: "hatchback", label: "Hatchback" },
-  { id: "kombi", label: "Kombi" },
-  { id: "coupe", label: "Coupe" },
-  { id: "cabrio", label: "Kabriolet" },
-];
+const bodyTypes = Object.entries(BODY_TYPE_LABELS).map(([id, label]) => ({
+  id,
+  label,
+}));
 
-const fuelTypes = [
-  { id: "petrol", label: "Benzyna" },
-  { id: "diesel", label: "Diesel" },
-  { id: "hybrid", label: "Hybryda" },
-  { id: "electric", label: "Elektryczny" },
-  { id: "lpg", label: "LPG" },
-];
+const fuelTypes = Object.entries(FUEL_TYPE_LABELS).map(([id, label]) => ({
+  id,
+  label,
+}));
+
+const reverseFuelMap = Object.fromEntries(
+  Object.entries(FUEL_TYPE_MAP).map(([ui, api]) => [api, ui]),
+);
+
+const reverseBodyMap = Object.fromEntries(
+  Object.entries(BODY_TYPE_MAP).map(([ui, api]) => [api, ui]),
+);
+
+const FilterSection = ({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) => (
+  <div className="space-y-2">
+    <h3 className="text-sm font-medium">{title}</h3>
+    {children}
+  </div>
+);
+
+const FilterChip = ({
+  label,
+  selected,
+  onClick,
+}: {
+  label: string;
+  selected: boolean;
+  onClick: () => void;
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className={cn(
+      "rounded-md border px-2.5 py-1 text-xs transition-colors",
+      selected
+        ? "border-primary bg-primary text-primary-foreground"
+        : "border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground",
+    )}
+  >
+    {label}
+  </button>
+);
 
 export const ListingsFilters = () => {
-  const [activeFilters, setActiveFilters] = useState<string[]>([]);
-  const [openSections, setOpenSections] = useState({
-    make: true,
-    price: true,
-    year: true,
-    body: false,
-    fuel: false,
-  });
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const currentFilters = useMemo(
+    () => parseListingFilters(searchParamsToRecord(searchParams)),
+    [searchParams],
+  );
 
-  const toggleFilter = (filter: string) => {
-    setActiveFilters((prev) =>
-      prev.includes(filter)
-        ? prev.filter((f) => f !== filter)
-        : [...prev, filter],
+  const [search, setSearch] = useState(currentFilters.search ?? "");
+  const [brand, setBrand] = useState<string | null>(
+    currentFilters.brand ?? null,
+  );
+  const [minPrice, setMinPrice] = useState(
+    currentFilters.minPrice?.toString() ?? "",
+  );
+  const [maxPrice, setMaxPrice] = useState(
+    currentFilters.maxPrice?.toString() ?? "",
+  );
+  const [minYear, setMinYear] = useState<string | null>(
+    currentFilters.minYear?.toString() ?? null,
+  );
+  const [maxYear, setMaxYear] = useState<string | null>(
+    currentFilters.maxYear?.toString() ?? null,
+  );
+  const [selectedFuelTypes, setSelectedFuelTypes] = useState<string[]>(
+    currentFilters.fuelType?.map((value) => reverseFuelMap[value] ?? value) ??
+      [],
+  );
+  const [selectedBodyTypes, setSelectedBodyTypes] = useState<string[]>(
+    currentFilters.bodyType?.map((value) => reverseBodyMap[value] ?? value) ??
+      [],
+  );
+
+  const activeFilterLabels = useMemo(() => {
+    const labels: string[] = [];
+    if (currentFilters.search) {
+      labels.push(`Szukaj: ${currentFilters.search}`);
+    }
+    if (currentFilters.brand) {
+      labels.push(`Marka: ${currentFilters.brand}`);
+    }
+    if (currentFilters.minPrice !== undefined) {
+      labels.push(`Od ${currentFilters.minPrice} PLN`);
+    }
+    if (currentFilters.maxPrice !== undefined) {
+      labels.push(`Do ${currentFilters.maxPrice} PLN`);
+    }
+    if (currentFilters.minYear !== undefined) {
+      labels.push(`Rok od ${currentFilters.minYear}`);
+    }
+    if (currentFilters.maxYear !== undefined) {
+      labels.push(`Rok do ${currentFilters.maxYear}`);
+    }
+    currentFilters.fuelType?.forEach((value) => {
+      const uiValue = reverseFuelMap[value] ?? value;
+      labels.push(FUEL_TYPE_LABELS[uiValue] ?? value);
+    });
+    currentFilters.bodyType?.forEach((value) => {
+      const uiValue = reverseBodyMap[value] ?? value;
+      labels.push(BODY_TYPE_LABELS[uiValue] ?? value);
+    });
+    return labels;
+  }, [currentFilters]);
+
+  const toggleFuelType = (id: string) => {
+    setSelectedFuelTypes((prev) =>
+      prev.includes(id) ? prev.filter((value) => value !== id) : [...prev, id],
     );
   };
 
+  const toggleBodyType = (id: string) => {
+    setSelectedBodyTypes((prev) =>
+      prev.includes(id) ? prev.filter((value) => value !== id) : [...prev, id],
+    );
+  };
+
+  const applyFilters = () => {
+    const sort = searchParams.get("sort") ?? undefined;
+    const params = buildListingSearchParams({
+      search: search.trim() || undefined,
+      brand: brand ?? undefined,
+      minPrice: minPrice ? Number(minPrice) : undefined,
+      maxPrice: maxPrice ? Number(maxPrice) : undefined,
+      minYear: minYear ? Number(minYear) : undefined,
+      maxYear: maxYear ? Number(maxYear) : undefined,
+      fuelType: selectedFuelTypes.map((value) => FUEL_TYPE_MAP[value] ?? value),
+      bodyType: selectedBodyTypes.map((value) => BODY_TYPE_MAP[value] ?? value),
+      sort,
+    });
+
+    const query = params.toString();
+    router.push(query ? `/?${query}` : "/");
+  };
+
   const clearAllFilters = () => {
-    setActiveFilters([]);
+    setSearch("");
+    setBrand(null);
+    setMinPrice("");
+    setMaxPrice("");
+    setMinYear(null);
+    setMaxYear(null);
+    setSelectedFuelTypes([]);
+    setSelectedBodyTypes([]);
+    router.push("/");
   };
 
   return (
-    <div className="space-y-6">
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input placeholder="Szukaj..." className="pl-9" />
-      </div>
-
-      {activeFilters.length > 0 && (
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">Aktywne filtry</span>
-            <Button
-              variant="ghost"
-              size="sm"
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-semibold">Filtry</h2>
+          {activeFilterLabels.length > 0 && (
+            <button
+              type="button"
               onClick={clearAllFilters}
-              className="h-auto px-2 py-1 text-xs"
+              className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
             >
-              Wyczyść wszystkie
-            </Button>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {activeFilters.map((filter) => (
-              <Badge key={filter} variant="secondary" className="gap-1">
+              Wyczyść
+            </button>
+          )}
+        </div>
+
+        <Input
+          placeholder="Szukaj po tytule..."
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              applyFilters();
+            }
+          }}
+        />
+
+        {activeFilterLabels.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {activeFilterLabels.map((filter) => (
+              <span
+                key={filter}
+                className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+              >
                 {filter}
-                <X
-                  className="h-3 w-3 cursor-pointer"
-                  onClick={() => toggleFilter(filter)}
-                />
-              </Badge>
+              </span>
             ))}
           </div>
-        </div>
-      )}
+        )}
 
-      <Separator />
+        <div className="space-y-4">
+          <FilterSection title="Marka">
+            <Select value={brand} onValueChange={setBrand}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Wszystkie marki" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={null}>Wszystkie marki</SelectItem>
+                {carMakes.map((make) => (
+                  <SelectItem key={make} value={make}>
+                    {make}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FilterSection>
 
-      <Collapsible
-        open={openSections.make}
-        onOpenChange={(open) =>
-          setOpenSections({ ...openSections, make: open })
-        }
-      >
-        <CollapsibleTrigger className="flex w-full items-center justify-between py-2 font-medium">
-          Marka
-          <ChevronDown
-            className={`h-4 w-4 transition-transform ${openSections.make ? "rotate-180" : ""}`}
-          />
-        </CollapsibleTrigger>
-        <CollapsibleContent className="space-y-3 pt-2">
-          <Select>
-            <SelectTrigger>
-              <SelectValue placeholder="Wybierz markę" />
-            </SelectTrigger>
-            <SelectContent>
-              {carMakes.map((make) => (
-                <SelectItem key={make} value={make.toLowerCase()}>
-                  {make}
-                </SelectItem>
+          <FilterSection title="Cena (PLN)">
+            <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-1">
+                <Label className="text-xs text-muted-foreground">Od</Label>
+                <Input
+                  type="number"
+                  placeholder="0"
+                  value={minPrice}
+                  onChange={(event) => setMinPrice(event.target.value)}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs text-muted-foreground">Do</Label>
+                <Input
+                  type="number"
+                  placeholder="500 000"
+                  value={maxPrice}
+                  onChange={(event) => setMaxPrice(event.target.value)}
+                />
+              </div>
+            </div>
+          </FilterSection>
+
+          <FilterSection title="Rok produkcji">
+            <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-1">
+                <Label className="text-xs text-muted-foreground">Od</Label>
+                <Select value={minYear} onValueChange={setMinYear}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Od" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={null}>—</SelectItem>
+                    {Array.from({ length: 30 }, (_, index) => 2025 - index).map(
+                      (year) => (
+                        <SelectItem key={year} value={year.toString()}>
+                          {year}
+                        </SelectItem>
+                      ),
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs text-muted-foreground">Do</Label>
+                <Select value={maxYear} onValueChange={setMaxYear}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Do" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={null}>—</SelectItem>
+                    {Array.from({ length: 30 }, (_, index) => 2025 - index).map(
+                      (year) => (
+                        <SelectItem key={year} value={year.toString()}>
+                          {year}
+                        </SelectItem>
+                      ),
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </FilterSection>
+
+          <FilterSection title="Typ nadwozia">
+            <div className="flex flex-wrap gap-1.5">
+              {bodyTypes.map((type) => (
+                <FilterChip
+                  key={type.id}
+                  label={type.label}
+                  selected={selectedBodyTypes.includes(type.id)}
+                  onClick={() => toggleBodyType(type.id)}
+                />
               ))}
-            </SelectContent>
-          </Select>
-          <Select>
-            <SelectTrigger>
-              <SelectValue placeholder="Wybierz model" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Wszystkie modele</SelectItem>
-            </SelectContent>
-          </Select>
-        </CollapsibleContent>
-      </Collapsible>
-
-      <Separator />
-
-      <Collapsible
-        open={openSections.price}
-        onOpenChange={(open) =>
-          setOpenSections({ ...openSections, price: open })
-        }
-      >
-        <CollapsibleTrigger className="flex w-full items-center justify-between py-2 font-medium">
-          Cena
-          <ChevronDown
-            className={`h-4 w-4 transition-transform ${openSections.price ? "rotate-180" : ""}`}
-          />
-        </CollapsibleTrigger>
-        <CollapsibleContent className="space-y-3 pt-2">
-          <div className="flex gap-2">
-            <div className="flex-1">
-              <Label className="text-xs text-muted-foreground">Od</Label>
-              <Input type="number" placeholder="Min" />
             </div>
-            <div className="flex-1">
-              <Label className="text-xs text-muted-foreground">Do</Label>
-              <Input type="number" placeholder="Max" />
+          </FilterSection>
+
+          <FilterSection title="Rodzaj paliwa">
+            <div className="flex flex-wrap gap-1.5">
+              {fuelTypes.map((type) => (
+                <FilterChip
+                  key={type.id}
+                  label={type.label}
+                  selected={selectedFuelTypes.includes(type.id)}
+                  onClick={() => toggleFuelType(type.id)}
+                />
+              ))}
             </div>
-          </div>
-        </CollapsibleContent>
-      </Collapsible>
+          </FilterSection>
+        </div>
+      </div>
 
-      <Separator />
-
-      <Collapsible
-        open={openSections.year}
-        onOpenChange={(open) =>
-          setOpenSections({ ...openSections, year: open })
-        }
-      >
-        <CollapsibleTrigger className="flex w-full items-center justify-between py-2 font-medium">
-          Rok produkcji
-          <ChevronDown
-            className={`h-4 w-4 transition-transform ${openSections.year ? "rotate-180" : ""}`}
-          />
-        </CollapsibleTrigger>
-        <CollapsibleContent className="space-y-3 pt-2">
-          <div className="flex gap-2">
-            <div className="flex-1">
-              <Label className="text-xs text-muted-foreground">Od</Label>
-              <Select>
-                <SelectTrigger>
-                  <SelectValue placeholder="Min" />
-                </SelectTrigger>
-                <SelectContent>
-                  {Array.from({ length: 30 }, (_, i) => 2025 - i).map(
-                    (year) => (
-                      <SelectItem key={year} value={year.toString()}>
-                        {year}
-                      </SelectItem>
-                    ),
-                  )}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="flex-1">
-              <Label className="text-xs text-muted-foreground">Do</Label>
-              <Select>
-                <SelectTrigger>
-                  <SelectValue placeholder="Max" />
-                </SelectTrigger>
-                <SelectContent>
-                  {Array.from({ length: 30 }, (_, i) => 2025 - i).map(
-                    (year) => (
-                      <SelectItem key={year} value={year.toString()}>
-                        {year}
-                      </SelectItem>
-                    ),
-                  )}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </CollapsibleContent>
-      </Collapsible>
-
-      <Separator />
-
-      <Collapsible
-        open={openSections.body}
-        onOpenChange={(open) =>
-          setOpenSections({ ...openSections, body: open })
-        }
-      >
-        <CollapsibleTrigger className="flex w-full items-center justify-between py-2 font-medium">
-          Typ nadwozia
-          <ChevronDown
-            className={`h-4 w-4 transition-transform ${openSections.body ? "rotate-180" : ""}`}
-          />
-        </CollapsibleTrigger>
-        <CollapsibleContent className="space-y-2 pt-2">
-          {bodyTypes.map((type) => (
-            <div key={type.id} className="flex items-center space-x-2">
-              <Checkbox
-                id={type.id}
-                checked={activeFilters.includes(type.label)}
-                onCheckedChange={() => toggleFilter(type.label)}
-              />
-              <Label
-                htmlFor={type.id}
-                className="text-sm font-normal cursor-pointer"
-              >
-                {type.label}
-              </Label>
-            </div>
-          ))}
-        </CollapsibleContent>
-      </Collapsible>
-
-      <Separator />
-
-      <Collapsible
-        open={openSections.fuel}
-        onOpenChange={(open) =>
-          setOpenSections({ ...openSections, fuel: open })
-        }
-      >
-        <CollapsibleTrigger className="flex w-full items-center justify-between py-2 font-medium">
-          Rodzaj paliwa
-          <ChevronDown
-            className={`h-4 w-4 transition-transform ${openSections.fuel ? "rotate-180" : ""}`}
-          />
-        </CollapsibleTrigger>
-        <CollapsibleContent className="space-y-2 pt-2">
-          {fuelTypes.map((type) => (
-            <div key={type.id} className="flex items-center space-x-2">
-              <Checkbox
-                id={type.id}
-                checked={activeFilters.includes(type.label)}
-                onCheckedChange={() => toggleFilter(type.label)}
-              />
-              <Label
-                htmlFor={type.id}
-                className="text-sm font-normal cursor-pointer"
-              >
-                {type.label}
-              </Label>
-            </div>
-          ))}
-        </CollapsibleContent>
-      </Collapsible>
-
-      <Separator />
-
-      <Button className="w-full">Szukaj</Button>
+      <div className="mt-4 shrink-0 space-y-2 border-t pt-4">
+        <Button className="w-full" onClick={applyFilters}>
+          Zastosuj filtry
+        </Button>
+      </div>
     </div>
   );
 };

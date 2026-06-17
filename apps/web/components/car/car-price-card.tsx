@@ -12,7 +12,7 @@ export const PriceCard = ({ price }: PriceCardProps) => {
   return (
     <Card className="border-2 border-primary/20 bg-card">
       <CardContent className="p-6">
-        <div className="mb-1 text-sm text-muted-foreground">Price</div>
+        <div className="mb-1 text-sm text-muted-foreground">Cena</div>
         <div className="mb-4 flex items-baseline gap-2">
           <span className="text-3xl font-bold">{price}</span>
           <span className="text-xl font-semibold">PLN</span>
@@ -43,8 +43,8 @@ export const PriceCard = ({ price }: PriceCardProps) => {
         <div className="mt-4 flex items-start gap-2 rounded-lg bg-muted p-3">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
           <p className="text-xs text-muted-foreground">
-            Remember to carefully check the vehicle&#39;s technical condition and
-            service history before purchasing.
+            Przed zakupem dokładnie sprawdź stan techniczny pojazdu oraz historię
+            serwisową.
           </p>
         </div>
       </CardContent>

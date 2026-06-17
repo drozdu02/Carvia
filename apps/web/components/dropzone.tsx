@@ -137,22 +137,22 @@ const getRootError = (
         const acceptedTypes = Object.values(limits.accept ?? {})
           .flat()
           .join(", ");
-        return `only ${acceptedTypes} are allowed`;
+        return `dozwolone formaty: ${acceptedTypes}`;
       }
       case "file-too-large": {
         const maxMb = limits.maxSize
           ? (limits.maxSize / (1024 * 1024)).toFixed(2)
-          : "infinite?";
-        return `max size is ${maxMb}MB`;
+          : "nieograniczony";
+        return `maksymalny rozmiar to ${maxMb} MB`;
       }
       case "file-too-small": {
         const roundedMinSize = limits.minSize
           ? (limits.minSize / (1024 * 1024)).toFixed(2)
-          : "negative?";
-        return `min size is ${roundedMinSize}MB`;
+          : "0";
+        return `minimalny rozmiar to ${roundedMinSize} MB`;
       }
       case "too-many-files":
-        return `max ${limits.maxFiles} files`;
+        return `maksymalnie ${limits.maxFiles} plików`;
     }
   });
   const joinedErrors = errors.join(", ");
@@ -459,7 +459,7 @@ const DropZoneArea = forwardRef<HTMLDivElement, DropZoneAreaProps>(
         onDragLeave={onDragLeave}
         onDrop={onDrop}
         {...props}
-        aria-label="dropzone"
+        aria-label="Obszar przesyłania plików"
         className={cn(
           "flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           context.isDragActive && "animate-pulse bg-black/5",
@@ -532,7 +532,7 @@ const DropzoneFileList = forwardRef<HTMLOListElement, DropZoneFileListProps>(
     return (
       <ol
         ref={ref}
-        aria-label="dropzone-file-list"
+        aria-label="Lista przesłanych plików"
         {...props}
         className={cn("flex flex-col gap-4", props.className)}
       >
@@ -584,7 +584,7 @@ const DropzoneFileListItem = forwardRef<
     >
       <li
         ref={ref}
-        aria-label="dropzone-file-list-item"
+        aria-label="Element listy plików"
         aria-describedby={isInvalid ? messageId : undefined}
         className={cn(
           "flex flex-col justify-center gap-2 rounded-md bg-muted/40 px-4 py-2",
@@ -684,7 +684,7 @@ const DropzoneRemoveFile = forwardRef<
       )}
     >
       {props.children}
-      <span className="sr-only">Remove file</span>
+      <span className="sr-only">Usuń plik</span>
     </Button>
   );
 });
@@ -708,7 +708,7 @@ const DropzoneRetryFile = forwardRef<HTMLButtonElement, DropzoneRetryFileProps>(
       <Button
         ref={ref}
         aria-disabled={!canRetry}
-        aria-label="retry"
+        aria-label="Ponów"
         onClick={context.onRetry}
         type="button"
         size="icon"
@@ -719,7 +719,7 @@ const DropzoneRetryFile = forwardRef<HTMLButtonElement, DropzoneRetryFileProps>(
         )}
       >
         {props.children}
-        <span className="sr-only">Retry</span>
+        <span className="sr-only">Ponów</span>
       </Button>
     );
   },
@@ -781,9 +781,9 @@ interface InfiniteProgressProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const valueTextMap = {
-  pending: "indeterminate",
+  pending: "w toku",
   success: "100%",
-  error: "error",
+  error: "błąd",
 };
 
 const InfiniteProgress = forwardRef<HTMLDivElement, InfiniteProgressProps>(

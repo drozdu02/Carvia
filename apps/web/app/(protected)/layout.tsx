@@ -1,29 +1,20 @@
-import {ReactNode} from "react";
-import {UserNavMenu} from "@/components/user-nav-menu";
+import { ReactNode } from "react";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/user.server";
+import { LOGIN_WITH_EXPIRED_SESSION } from "@/lib/session";
 
 interface ProtectedLayoutProps {
   children: ReactNode;
 }
 
 const ProtectedLayout = async ({ children }: ProtectedLayoutProps) => {
-  // const user = await getProfile();
-  //
-  // if (!user) {
-  //   unauthorized();
-  // }
+  const user = await getCurrentUser();
 
-  return (
-    <>
-      <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
-        <div className="container mx-auto flex h-14 items-center gap-4 px-4">
-          <div className="ml-auto">
-            <UserNavMenu user={{ email: "john@example.com" }} />
-          </div>
-        </div>
-      </header>
-      {children}
-    </>
-  );
+  if (!user) {
+    redirect(LOGIN_WITH_EXPIRED_SESSION);
+  }
+
+  return <>{children}</>;
 };
 
 export default ProtectedLayout;

@@ -46,7 +46,7 @@ export const CreateOfferForm = () => {
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor="title">
-              Title
+              Tytuł ogłoszenia
               <Required />
             </FieldLabel>
             <Input
@@ -55,7 +55,7 @@ export const CreateOfferForm = () => {
               disabled={isSubmitting}
               id="title"
               aria-invalid={fieldState.invalid}
-              placeholder="Ford Mustang"
+              placeholder="np. Audi RS3 400 KM"
               autoComplete="off"
             />
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -68,13 +68,13 @@ export const CreateOfferForm = () => {
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel>
-              Description
+              Opis
               <Required />
             </FieldLabel>
             <TextEditor
               {...field}
               aria-invalid={fieldState.invalid}
-              placeholder="Ford Mustang"
+              placeholder="np. Audi RS3 400 KM"
             />
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </Field>
@@ -86,7 +86,7 @@ export const CreateOfferForm = () => {
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor="price">
-              Price
+              Cena
               <Required />
             </FieldLabel>
             <Input
@@ -110,7 +110,7 @@ export const CreateOfferForm = () => {
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor="location">
-              Location
+              Lokalizacja
               <Required />
             </FieldLabel>
             <Input
@@ -120,7 +120,7 @@ export const CreateOfferForm = () => {
               id="location"
               type="text"
               aria-invalid={fieldState.invalid}
-              placeholder="New York, NY"
+              placeholder="np. Wrocław"
               autoComplete="off"
             />
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -133,7 +133,7 @@ export const CreateOfferForm = () => {
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor="category">
-              Category
+              Kategoria
               <Required />
             </FieldLabel>
             <Input
@@ -155,7 +155,7 @@ export const CreateOfferForm = () => {
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor="phone-number">
-              Phone number
+              Numer telefonu
               <Required />
             </FieldLabel>
             <Input
@@ -165,21 +165,21 @@ export const CreateOfferForm = () => {
               id="phone-number"
               type="text"
               aria-invalid={fieldState.invalid}
-              placeholder="+1 555-123-4567"
+              placeholder="np. 500 600 700"
               autoComplete="off"
             />
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </Field>
         )}
       />
-      <p>Car details</p>
+      <p>Szczegóły pojazdu</p>
       <Controller
         name="carDetails.brand"
         control={control}
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor="brand">
-              Brand
+              Marka
               <Required />
             </FieldLabel>
             <Combobox
@@ -189,7 +189,7 @@ export const CreateOfferForm = () => {
               required
               disabled={isSubmitting}
             >
-              <ComboboxInput disabled={isSubmitting} placeholder="Select..." />
+              <ComboboxInput disabled={isSubmitting} placeholder="Wybierz..." />
               <ComboboxContent>
                 <ComboboxList>
                   {(item) => (
@@ -232,7 +232,7 @@ export const CreateOfferForm = () => {
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor="year">
-              Year
+              Rok produkcji
               <Required />
             </FieldLabel>
             <Input
@@ -258,7 +258,7 @@ export const CreateOfferForm = () => {
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor="mileage">
-              Mileage
+              Przebieg
               <Required />
             </FieldLabel>
             <Input
@@ -281,7 +281,7 @@ export const CreateOfferForm = () => {
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor="fuel-type">
-              Fuel type
+              Rodzaj paliwa
               <Required />
             </FieldLabel>
             <Select
@@ -296,7 +296,7 @@ export const CreateOfferForm = () => {
                 aria-invalid={fieldState.invalid}
                 className="min-w-30"
               >
-                <SelectValue placeholder="Select" />
+                <SelectValue placeholder="Wybierz" />
               </SelectTrigger>
               <SelectContent>
                 <SelectSeparator />
@@ -317,7 +317,7 @@ export const CreateOfferForm = () => {
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor="transmission">
-              Transmission
+              Skrzynia biegów
               <Required />
             </FieldLabel>
             <Select
@@ -332,7 +332,7 @@ export const CreateOfferForm = () => {
                 aria-invalid={fieldState.invalid}
                 className="min-w-30"
               >
-                <SelectValue placeholder="Select" />
+                <SelectValue placeholder="Wybierz" />
               </SelectTrigger>
               <SelectContent>
                 <SelectSeparator />
@@ -353,7 +353,7 @@ export const CreateOfferForm = () => {
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor="body-type">
-              Body type
+              Typ nadwozia
               <Required />
             </FieldLabel>
             <Select
@@ -368,7 +368,7 @@ export const CreateOfferForm = () => {
                 aria-invalid={fieldState.invalid}
                 className="min-w-30"
               >
-                <SelectValue placeholder="Select" />
+                <SelectValue placeholder="Wybierz" />
               </SelectTrigger>
               <SelectContent>
                 <SelectSeparator />
@@ -389,7 +389,7 @@ export const CreateOfferForm = () => {
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor="engine-size">
-              Engine size
+              Pojemność silnika
               <Required />
             </FieldLabel>
             <Input
@@ -412,7 +412,7 @@ export const CreateOfferForm = () => {
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor="power">
-              Power
+              Moc
               <Required />
             </FieldLabel>
             <Input
@@ -435,7 +435,7 @@ export const CreateOfferForm = () => {
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor="color">
-              Color
+              Kolor
               <Required />
             </FieldLabel>
             <Input
@@ -479,7 +479,7 @@ export const CreateOfferForm = () => {
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor="doors">
-              Doors
+              Liczba drzwi
               <Required />
             </FieldLabel>
             <Input
@@ -498,7 +498,7 @@ export const CreateOfferForm = () => {
         )}
       />
       <Button type="submit" disabled={isSubmitting}>
-        Save
+        Zapisz
       </Button>
     </form>
   );

@@ -1,11 +1,18 @@
-import { Type } from 'class-transformer';
-import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
-import { FuelType, Transmission } from '@carvia/shared';
+import { Transform, Type } from 'class-transformer';
+import { IsArray, IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
+import { BodyType, FuelType, Transmission } from '@carvia/shared';
+
+const toArray = <T>(value: T | T[] | undefined): T[] | undefined => {
+  if (value === undefined || value === null || value === '') {
+    return undefined;
+  }
+  return Array.isArray(value) ? value : [value];
+};
 
 export class FilterListingDto {
   @IsString()
   @IsOptional()
-  category?: string;
+  search?: string;
 
   @IsNumber()
   @Type(() => Number)
@@ -25,9 +32,17 @@ export class FilterListingDto {
   @IsOptional()
   model?: string;
 
-  @IsEnum(FuelType)
+  @IsArray()
+  @IsEnum(FuelType, { each: true })
   @IsOptional()
-  fuelType?: FuelType;
+  @Transform(({ value }) => toArray(value))
+  fuelType?: FuelType[];
+
+  @IsArray()
+  @IsEnum(BodyType, { each: true })
+  @IsOptional()
+  @Transform(({ value }) => toArray(value))
+  bodyType?: BodyType[];
 
   @IsEnum(Transmission)
   @IsOptional()
