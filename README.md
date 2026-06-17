@@ -1,155 +1,114 @@
 # Carvia monorepo
 
+Monorepo (pnpm + Turborepo) with:
 
-# How to run
+- `apps/api` — NestJS backend
+- `apps/web` — Next.js frontend
+
+## Running locally (dev)
+
+### Requirements
+
+- Node.js **>= 18**
+- `pnpm` (repo uses `packageManager`)
+- Docker (for Postgres + Mailpit)
+
+### Quickstart
+
+1) Install dependencies (inside carvia-mono directory):
+
+```sh
+pnpm install
+```
+
+2) Configure environment files (required before starting the apps):
+
+- `apps/web/.env` (create it from `apps/web/local.env`)
+
+```sh
+cp apps/web/local.env apps/web/.env
+```
+
+- `apps/api/.env` (create it from `apps/api/local.env`)
+
+```sh
+cp apps/api/local.env apps/api/.env
+```
+
+Then review/update values in `apps/api/.env` (especially secrets and email settings). Example shape:
+
+```sh
+PORT=3001
+
+JWT_SECRET=change-me
+JWT_RESET_SECRET=change-me-too
+
+DB_HOST=localhost
+DB_PORT=5433
+DB_USER=postgres
+DB_PASSWORD=password
+DB_NAME=carvia_db
+
+EMAIL_DEV_MODE=true
+RESET_PASSWORD_URL=http://localhost:3000/forgot-password
+
+# If you want real SMTP, set EMAIL_DEV_MODE=false and fill the fields below:
+# EMAIL_HOST=smtp.gmail.com
+# EMAIL_PORT=587
+# EMAIL_SECURE=false
+# EMAIL_USER=you@example.com
+# EMAIL_PASS=app-password
+```
+
+3) Start services (Postgres + Mailpit):
+
+```sh
+pnpm -C apps/api dev:db
+```
+
+4) Start everything (web + api):
+
 ```sh
 pnpm dev
 ```
 
-## What's inside?
+### Local URLs (dev)
 
-This Turborepo includes the following packages/apps:
+- **Web**: `http://localhost:3000`
+- **API**: `http://localhost:3001`
+- **Swagger**: `http://localhost:3001/api`
+- **Postgres**: `localhost:5433` (container maps `5433 -> 5432`)
+- **Mailpit UI**: `http://localhost:8025` (SMTP: `localhost:1025`)
 
-### Apps and Packages
+## Running a single app
 
-- `@carvia/api`: a [NestJS](https://nestjs.com/) app
-- `@carvia/web`: a [Next.js](https://nextjs.org/) app
-- `@carvia/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@carvia/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@carvia/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+- Backend only:
 
 ```sh
-cd my-turborepo
-turbo build
+pnpm -C apps/api dev
 ```
 
-Without global `turbo`, use your package manager:
+- Frontend only:
 
 ```sh
-cd my-turborepo
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+pnpm -C apps/web dev
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+## Build / start (prod)
 
 ```sh
-turbo build --filter=docs
+pnpm build
 ```
 
-Without global `turbo`:
+Then:
 
 ```sh
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
+pnpm -C apps/api start:prod
+pnpm -C apps/web start
 ```
 
-### Develop
+## Troubleshooting
 
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+- **Can't connect to DB**: make sure `apps/api/docker-compose.yml` is running and port `5433` is not in use.
+- **CORS / cookies**: in dev, backend allows origin `http://localhost:3000` and uses `credentials: true`.
+- **Missing `.env` in web**: `apps/web` requires `NEXT_PUBLIC_API_URL` (without it, it won't start).
